@@ -11,17 +11,16 @@ Outputs: $DRF_WORK/builds/<stamp>/<name>_<LANG>.mp4 + qa-<LANG>.txt + build-repo
 import argparse, os, sys, subprocess, shutil, time, glob, datetime
 ROOT = os.path.dirname(os.path.abspath(__file__))
 ap = argparse.ArgumentParser()
-ap.add_argument('--project'); ap.add_argument('--project-file'); ap.add_argument('--lang', nargs='+', default=['en', 'no', 'ar'])
+ap.add_argument('--project'); ap.add_argument('--lang', nargs='+', default=['en', 'no', 'ar'])
 ap.add_argument('--out'); ap.add_argument('--name', default='WarmWinter2_DRF')
 ap.add_argument('--only-audio', action='store_true'); ap.add_argument('--skip-qa', action='store_true')
 a = ap.parse_args()
 if a.project: os.environ['DRF_PROJECT'] = os.path.abspath(a.project)
-if a.project_file: os.environ['DRF_PROJECT_FILE'] = os.path.abspath(a.project_file)
 sys.path.insert(0, os.path.join(ROOT, 'engine'))
 from paths import PROJECT, WORK, BUILD, BRAND  # noqa: E402
 import yaml  # noqa: E402
 
-P = yaml.safe_load(open(os.environ.get('DRF_PROJECT_FILE') or os.path.join(PROJECT, 'project.yaml')))
+P = yaml.safe_load(open(os.path.join(PROJECT, 'project.yaml')))
 DUR = float(P['output']['duration'])
 END_CARD = 60.9
 CHUNKS = [(0, 21), (21, 43.2), (43.2, 62.1)]   # last chunk also writes the end-card background

@@ -2,9 +2,3 @@ numpy
 pillow  # built with libraqm for Arabic RTL
 pyyaml
 pocketsphinx  # English forced alignment (tools/align_en.py)
-opencv-contrib-python-headless   # flow, tracking (CSRT), analysis
-scipy
-librosa                          # SFX catalog
-scikit-image
-mediapipe                        # face detection (needs libegl1)
-onnxruntime                      # Depth Anything V2

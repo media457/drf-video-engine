@@ -18,52 +18,6 @@ python3 build.py --project projects/<name> --name <FileName>
 ينفّذ تلقائيًا: تجهيز الفويس للغات الأخرى، رندر 3 أجزاء بالتوازي، الخاتمة، مزج الصوت، الدمج،
 ثم فحص الجودة. الناتج في `$DRF_WORK/builds/<التاريخ>/`: ملف لكل لغة + `qa-<lang>.txt` + `build-report.md`.
 
-## أدوات الإخراج الاحترافي / Pro toolkit
-
-النماذج في `models/` (لا تُرفع): `depth_anything_v2_vits.onnx` من
-github.com/fabio-sim/Depth-Anything-ONNX (release v2.0.0) و `blaze_face_short_range.tflite` من MediaPipe.
-
-| الأداة | ماذا تفعل |
-|---|---|
-| `tools/analyze_footage.py` | يقيس الحدة والثبات والحركة والتعريض والوجوه لكل مقطع، ويكتشف لحظات الفعل (وضع/توقف)، ويرتب أفضل نوافذ 3 ثوانٍ → `analysis/ranking.md` + صورة لكل مقطع |
-| `engine/ramps.py` | 10 قوالب سبيد رامب بمنحنيات bezier، تضع لحظة الفعل على الكلمة بالضبط (`ramp:` في project.yaml) |
-| `tools/ramp_graph.py` | رسم جراف السرعة للقوالب أو لكل لقطات المشروع |
-| `engine/camera.py` | `interp: flow` (استيفاء بالـoptical flow)، `mblur`، `handheld`، `follow` (تتبع الهدف)، `parallax` (عمق ثلاثي الأبعاد) |
-| `tools/shot_preview.py` | معاينة لقطة واحدة بسرعة لتجربة الرامب والكاميرا |
-| `engine/motion_lib.py` | حركات نصوص: rise, blur_in, mask_wipe, slam, tracking, typewriter + counter بنابض؛ عربي RTL |
-| `tools/motion_gallery.py` | فيديو يعرض كل الحركات للاختيار |
-| `tools/sfx_catalog.py` | يصنف كل ملفات المؤثرات (whoosh/impact/riser/tick/ambience…) ويقيس قمة كل صوت → `brand/sfx-catalog.yaml` |
-| `tools/auto_sfx.py` | يقرأ المونتاج ويضع المؤثرات على كل حدث (whip, impact, slam, صمت, بطاقات) + stem للمعاينة |
-
-مثال لقطة في project.yaml:
-```yaml
-- clip: '38'
-  t0: 29.3
-  t1: 31.5
-  ramp: {preset: speed_slam, action: 5.3, hit: 1.0}   # الحذاء يلمس الأرض على الكلمة
-  interp: flow
-  mblur: 0.6
-  handheld: 5
-  z: [1.10, 1.16]
-  pre: warm
-```
-
-## المخرج الآلي والألوان / Auto-director & colour
-
-```bash
-python3 tools/analyze_footage.py                 # 1. حلّل اللقطات
-python3 tools/director.py [--seed 2] [--use-style]   # 2. المخرج يكتب المونتاج من النص والفويس
-python3 build.py --project-file projects/<p>/project.director.yaml --name X_director
-python3 tools/color_match.py [--ref 38 | --style] [--apply]   # توحيد ألوان اللقطات
-python3 tools/style_from_ref.py ref.mp4 --name look           # ستايل + LUT من فيديو مرجعي
-```
-
-- `director.yaml`: وصف كل مقطع ووسومه، الكلمات ← الوسوم، الفصول (الإيقاع، الرامب، الحركات، الدرجة اللونية)، والمقاطع المقفلة (اللحظات المعتمدة لا تتغير).
-- مخرجات المخرج: `project.director.yaml` + `director-plan.md` (لماذا اختار كل لقطة) + `director-board.jpg`.
-- كل قطع يقع على بداية كلمة، والمخرج يفضّل الوقفات وحدود الفصول، ويتجنب القطع على أدوات الربط.
-- `--seed` يعطي نسخة إخراج مختلفة بنفس القواعد.
-- `<name>.cube` يعمل في Premiere و After Effects (Lumetri) و Resolve.
-
 ## البنية / Layout
 
 ```

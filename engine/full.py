@@ -23,12 +23,8 @@ if AR:
 START=float(sys.argv[1]) if len(sys.argv)>1 else 0.0
 END=float(sys.argv[2]) if len(sys.argv)>2 else 62.1
 OUT=sys.argv[3] if len(sys.argv)>3 else BUILD+'full_v.mp4'
-import ramps
 S=[]
 for d in PROJ['shots']:
-    if 'ramp' in d:
-        d,warn=ramps.expand(d)
-        for w_ in warn: print('RAMP WARNING clip',d['clip'],w_,file=sys.stderr)
     d=dict(d); c=str(d.pop('clip')); cid=c if c=='GRID' else c.zfill(2); t0=d.pop('t0'); t1=d.pop('t1'); rm=[tuple(x) for x in d.pop('remap')]
     for k in ('z','dx','dy'):
         if k in d: d[k]=tuple(d[k])
@@ -128,8 +124,8 @@ for i in range(int(round(START*FPS)),int(round(END*FPS))):
         fr=grade(grid_frame(t),'warm',i)
     else:
         img,z,ox,oy=s.frame(t,i)
-        if s.cid=='38' and 33.25-0.22<t<33.25: z*=1+0.6*eio((t-(33.25-0.22))/0.22)
-        if s.cid=='10' and 33.25<=t<33.25+0.25: z*=1+0.3*(1-eio((t-33.25)/0.25))
+        if s.cid=='38' and t>33.25-0.22: z*=1+0.6*eio((t-(33.25-0.22))/0.22)
+        if s.cid=='10' and t<33.25+0.25: z*=1+0.3*(1-eio((t-33.25)/0.25))
         fr=place(img,z,ox,oy)
         if s.whip_in and t-s.t0<s.whip_in:
             k=1-(t-s.t0)/s.whip_in; fr=np.roll(fr,int(-260*k**2),axis=1); fr=hblur(fr,180*k)

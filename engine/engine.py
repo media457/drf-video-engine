@@ -4,12 +4,11 @@ from paths import *
 # Winter Warm 2 render engine: shots -> remap -> camera -> grade -> overlays
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import numpy as np, subprocess, math, json, os
-import camera
 W,H=720,1280; FPS=30
 DW,DH=792,1408   # decode size (1.1x headroom)
 ROOT=FOOTAGE+''
 import yaml
-PROJ=yaml.safe_load(open(os.environ.get('DRF_PROJECT_FILE') or os.path.join(PROJECT,'project.yaml')))
+PROJ=yaml.safe_load(open(os.path.join(PROJECT,'project.yaml')))
 INFO={str(k).zfill(2):v for k,v in PROJ['clips'].items()}
 def P(cid): return ROOT+INFO[cid]
 def cl(x,a=0,b=1): return min(max(x,a),b)
@@ -62,15 +61,11 @@ def grade(fr,pre,i):
     return f
 # ---------- shot rendering ----------
 class Shot:
-    def __init__(s,cid,t0,t1,remap,z=(1.0,1.05),dx=(0,0),dy=(0,0),pre='work',interp=False,fps=60,xoff=0.5,impacts=(),shake=(),whip_in=0,bumps=(),handheld=0,follow=0,mblur=0,parallax=0,seed=0):
+    def __init__(s,cid,t0,t1,remap,z=(1.0,1.05),dx=(0,0),dy=(0,0),pre='work',interp=False,fps=60,xoff=0.5,impacts=(),shake=(),whip_in=0,bumps=()):
         s.__dict__.update(locals()); s.F=None
     def load(s):
         a=min(v for _,v in s.remap)-0.05; b=max(v for _,v in s.remap)+0.1
-        s.a=a; s.F=decode(P(s.cid),a,b,s.fps,s.interp is True,s.xoff); s.f=pchip([k for k,_ in s.remap],[v for _,v in s.remap])
-        cm=PROJ.get('color_match',{}).get(s.cid) if (PROJ.get('color_match_on') or os.environ.get('DRF_COLOR_MATCH')=='1') else None
-        if cm: s.F=camera.lab_transfer(s.F,cm)
-        s.path=camera.track_path(s.F,s.fps) if s.follow else None
-        if s.parallax: s.D=camera.depth(s.F[len(s.F)//2],key=(s.cid,a))
+        s.a=a; s.F=decode(P(s.cid),a,b,s.fps,s.interp,s.xoff); s.f=pchip([k for k,_ in s.remap],[v for _,v in s.remap])
     def src(s,t):
         for ti,hold in s.impacts:     # freeze frames at impact
             if ti<=t<ti+hold: return s.f(ti)
@@ -79,16 +74,7 @@ class Shot:
     def frame(s,t,i):
         st=s.src(t); fi=(st-s.a)*s.fps; k=int(np.floor(fi)); w=fi-k
         k=int(np.clip(k,0,len(s.F)-1)); k2=min(k+1,len(s.F)-1)
-        if s.interp=='flow' and 0.04<w<0.96: img=camera.flow_mix(s.F,k,k2,w,key=(s.cid,s.a))
-        else: img=s.F[k].astype(np.float32)*(1-w)+s.F[k2].astype(np.float32)*w if w>0.02 else s.F[k].astype(np.float32)
-        if s.mblur:                      # shutter blur proportional to source speed
-            sp=abs(s.f(t+1/60)-s.f(t-1/60))*30
-            span=s.mblur*sp*s.fps/30
-            if span>1.2:
-                ks=np.clip(np.round(fi-np.linspace(0,span,int(min(span,8))+2)).astype(int),0,len(s.F)-1)
-                img=np.mean([s.F[q].astype(np.float32) for q in ks],axis=0)*0.85+img*0.15
-        if s.parallax:
-            u0=(t-s.t0)/(s.t1-s.t0); img=camera.parallax(img,s.D,s.parallax*(u0-0.5)*2,s.parallax*0.25*(u0-0.5)*2)
+        img=s.F[k].astype(np.float32)*(1-w)+s.F[k2].astype(np.float32)*w if w>0.02 else s.F[k].astype(np.float32)
         u=(t-s.t0)/(s.t1-s.t0); e=eio(u)
         z=s.z[0]+(s.z[1]-s.z[0])*e; ox=s.dx[0]+(s.dx[1]-s.dx[0])*e; oy=s.dy[0]+(s.dy[1]-s.dy[0])*e
         sx=sy=0
@@ -101,11 +87,6 @@ class Shot:
         for ti,amp in s.shake:
             d=t-ti
             if 0<=d<0.5: sx+=amp*math.exp(-d*8)*math.sin(d*70); sy+=amp*0.7*math.exp(-d*8)*math.cos(d*63)
-        if s.handheld:
-            hx,hy,hz=camera.handheld(t,s.handheld,s.seed or hash(s.cid)%97); sx+=hx; sy+=hy; z*=hz
-        if s.path:
-            j=int(np.clip(round(fi),0,len(s.path)-1)); _,px,py=s.path[j]
-            sx+=-px*s.follow*W/DW; sy+=-py*s.follow*H/DH
         return img,z,ox+sx,oy+sy
 def place(img,z,ox,oy):
     zz=z*W/DW*1.1/1.1  # z=1 => full decoded frame mapped to output scaled cover
