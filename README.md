@@ -6,6 +6,18 @@
 A data-driven renderer for vertical documentary / aid-campaign videos: shots, speed ramps, grade,
 word-synced captions, animated numbers, brand watermark, end card and the audio mix, all driven by YAML.
 
+## البناء بأمر واحد / One-command build
+
+```bash
+python3 build.py                      # كل اللغات: en, no, ar
+python3 build.py --lang ar            # لغة واحدة
+python3 build.py --only-audio         # إعادة مزج الصوت فقط بدون رندر الصورة
+python3 build.py --project projects/<name> --name <FileName>
+```
+
+ينفّذ تلقائيًا: تجهيز الفويس للغات الأخرى، رندر 3 أجزاء بالتوازي، الخاتمة، مزج الصوت، الدمج،
+ثم فحص الجودة. الناتج في `$DRF_WORK/builds/<التاريخ>/`: ملف لكل لغة + `qa-<lang>.txt` + `build-report.md`.
+
 ## البنية / Layout
 
 ```

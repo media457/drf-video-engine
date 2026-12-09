@@ -109,7 +109,8 @@ def dark_tr(fr,t,ta,dur=0.22):
     if 0<=d<dur: k=d/dur; return fr*eio(k)
     return fr
 out=subprocess.Popen(['ffmpeg','-y','-v','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-','-c:v','libx264','-crf','16','-preset','medium','-pix_fmt','yuv420p',OUT],stdin=subprocess.PIPE)
-raw_tail=None
+END_CARD=60.9
+raw_tail=open(BUILD+'mo/end_bg.raw','wb') if END>END_CARD+1e-3 else None   # frames after the end-card start feed the end card background
 cur=None
 for i in range(int(round(START*FPS)),int(round(END*FPS))):
     t=i/FPS
@@ -151,7 +152,7 @@ for i in range(int(round(START*FPS)),int(round(END*FPS))):
         for txt,a,b in ((('في مؤسسة دعوة الإغاثية،',53.38,55.14),('كل قطعة ملابس نوزّعها',55.60,56.94),('هي وعدٌ بالدفء والأمل',57.37,58.90),('لهؤلاء الأطفال.',58.95,60.68)) if AR else (('Hos Dawah Relief Foundation',53.38,55.14),('er hvert plagg vi deler ut',55.60,56.94),('et løfte om varme og håp',57.37,58.90),('for disse barna.',58.95,60.68)) if NO else (('At Dawah Relief Foundation,',53.38,55.14),('every piece of clothing we distribute',55.60,56.94),('is a promise of warmth and hope',57.37,58.90),('for these children.',58.95,60.68))):
             img=M['subtitle'](img,t,txt,a,b)
     if t<60.9 and not (11.03<=t<12.10): img=ov.corner(img,t,wm_in=1.6,vipps_start=2.6,beat0=4.0,fade=1-eo((t-60.3)/0.5))
-    out.stdin.write(img.convert('RGB').tobytes())
+    if t<END_CARD-1e-6: out.stdin.write(img.convert('RGB').tobytes())
     if i%150==0: print(round(t,1),flush=True)
 out.stdin.close(); out.wait()
 if raw_tail: raw_tail.close()
