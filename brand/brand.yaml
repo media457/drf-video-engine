@@ -1,0 +1,33 @@
+# DAWAH RELIEF D.R.F — brand template (used by every video)
+name: DAWAH RELIEF D.R.F
+slogan: "HOPE. HELP. HUMANITY"
+name_ar: مؤسسة دعوة الإغاثية
+colors:
+  red: "#E31E24"        # keyword highlight / accents
+  deep_red: "#8C101C"
+  navy: "#101B38"
+fonts:
+  latin: Inter Display (Bold/Black/SemiBold)
+  arabic: Cairo (Bold/Black, RAQM layout)
+watermark:
+  file: watermark-icon.png
+  position: top-left (x=40, y=48), width 78px
+  opacity: 0.70
+  heartbeat: double pulse, red tint, every 8s from 4.0s
+donation_badge:
+  file: vipps-badge-h.png
+  text: "vipps | 443443"
+  position: right of the heart, vertically centered
+  cycle: {wipe_in: 0.6, hold: 5.0, wipe_out: 0.6, hidden: 1.0}
+endcard:
+  logo: end-logo.png
+  layers: layers/N_*.png   # outline, fill, handL, handR, orig (made by tools/split_logo_layers.py)
+  background: navy radial
+  title_starts_on: spoken organisation name
+captions:
+  style: karaoke light sweep, silver base alpha 0.52, one red keyword per group
+  size: 46px, y≈830, line height 64 (72 for Arabic)
+  safe_area: keep away from bottom 300px and right 120px (platform UI)
+audio:
+  master_lufs: -14
+  true_peak: -1

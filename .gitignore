@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.raw
+*.aep
+build/
+/tmp/
+.DS_Store

@@ -1,0 +1,76 @@
+# DRF Video Engine
+
+محرك إنتاج فيديوهات الحملات العمودية (9:16) لمؤسسة دعوة الإغاثية (DAWAH RELIEF D.R.F):
+من اللقطات الميدانية الحقيقية والفويس أوفر إلى نسخة نهائية جاهزة للنشر، بعدة لغات.
+
+A data-driven renderer for vertical documentary / aid-campaign videos: shots, speed ramps, grade,
+word-synced captions, animated numbers, brand watermark, end card and the audio mix, all driven by YAML.
+
+## البنية / Layout
+
+```
+brand/      brand.yaml (ألوان، خطوط، علامة مائية، شارة Vipps، الخاتمة) + ملفات الشعار
+engine/     محرك الرندر (paths, engine, full, overlays, motion, endcard, audio_*, *_patch)
+projects/   مشروع لكل فيديو: project.yaml + lang/<xx>.yaml + lang/<xx>-words.json
+tools/      qa_check (فحص الجودة)، align_en (مزامنة الكلمات)، tighten_vo، split_logo_layers
+```
+
+## الإعداد / Setup
+
+```bash
+sudo apt install ffmpeg fonts-inter        # ffmpeg is required
+pip install -r requirements.txt
+```
+
+Paths are set with environment variables (defaults in `engine/paths.py`):
+
+| Variable | Meaning |
+|---|---|
+| `DRF_PROJECT` | project folder (default `projects/warm-winter-2`) |
+| `DRF_WORK` | VO, audio and final outputs |
+| `DRF_FOOTAGE` | raw field footage folder |
+| `DRF_BUILD` | scratch renders (default `/tmp/drf-build/`) |
+| `DRF_BRAND` | brand folder (default `brand/`) |
+| `DRF_FONT_INTER`, `DRF_FONT_CAIRO` | font folders (Inter Display, Cairo) |
+
+Media (mp4/wav/mp3) is never committed; keep it in `DRF_WORK` / `DRF_FOOTAGE`.
+
+## خطوات فيديو جديد / New video workflow
+
+1. انسخ `projects/warm-winter-2` إلى `projects/<اسم-الحملة>`.
+2. عدّل `project.yaml`: اللقطات (clip, t0, t1, remap للسرعة, z/dx/dy للحركة)، البطاقات، الشبكة، المتحدث.
+3. عدّل `lang/en.yaml` (الهوك، العناوين، توقيت الأرقام، اسم المتحدث وترجمته).
+4. ولّد الفويس أوفر، ثم استخرج توقيت الكلمات:
+   حوّل الصوت إلى 16kHz mono raw في `$DRF_BUILD/vo16.raw` ثم شغّل `python3 tools/align_en.py`
+   (الناتج `$DRF_BUILD/vo_words.json`؛ انسخه إلى `projects/<name>/lang/en-words.json`).
+5. ارندر (3 أجزاء بالتوازي ثم الخاتمة):
+
+```bash
+export DRF_PROJECT=projects/<name>
+python3 engine/full.py 0 21    $DRF_BUILD/c1.mp4 &
+python3 engine/full.py 21 43.2 $DRF_BUILD/c2.mp4 &
+python3 engine/full.py 43.2 60.9 $DRF_BUILD/c3.mp4 &   # writes tail frame for the end card
+wait
+python3 engine/endcard.py
+python3 engine/audio_full.py
+# concat c1..c3 + end card, mux full_mix.wav
+```
+
+6. نسخ اللغات: `VLANG=no` أو `VLANG=ar` قبل `full.py`، مع `audio_no.py` / `audio_ar.py`
+   (العربية تستخدم خط Cairo مع RAQM واتجاه RTL).
+
+## فحص الجودة / QA
+
+```bash
+python3 tools/qa_check.py final.mp4 --duration 68.9 --silence 11.03 12.10 --speaker 53.0 60.9
+```
+
+Checks resolution/fps, audio, duration, loudness (-14 LUFS) and true peak, unexpected black frames,
+planned and unplanned silences, and speaker level. Prints PASS/FAIL per check.
+
+## قواعد ثابتة / House rules
+
+- لقطات ميدانية حقيقية فقط؛ لا يُقدَّم أي مرئي مولّد بالذكاء الاصطناعي على أنه توثيق حقيقي.
+- تأكيد التكلفة قبل استخدام رصيد Higgsfield.
+- الصوت: -14 LUFS، ذروة ≤ -1 dBTP، بلا موسيقى (مؤثرات + همهمات تحت الفويس).
+- المخرجات: 720x1280، 30fps.

@@ -1,0 +1,4 @@
+numpy
+pillow  # built with libraqm for Arabic RTL
+pyyaml
+pocketsphinx  # English forced alignment (tools/align_en.py)

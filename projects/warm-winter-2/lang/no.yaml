@@ -1,0 +1,31 @@
+vo: no/vo-no-raw.wav
+placement: engine/place.py
+hook:
+- 600 BARN.
+- ÉN STORM.
+labels:
+  kits: SETT
+  children: BARN
+  camps: LEIRER
+numbers:
+  six: 37.47
+  kits: 38.28
+  children: 40.72
+  four: 41.57
+  camps: 41.95
+  out: 43.2
+speaker_name: Yousef M. Al Zayyan
+speaker_title: GENERALDIREKTØR  ·  DAWAH RELIEF D.R.F
+speaker_subs:
+- - Hos Dawah Relief Foundation
+  - 53.38
+  - 55.14
+- - er hvert plagg vi deler ut
+  - 55.6
+  - 56.94
+- - et løfte om varme og håp
+  - 57.37
+  - 58.9
+- - for disse barna.
+  - 58.95
+  - 60.68

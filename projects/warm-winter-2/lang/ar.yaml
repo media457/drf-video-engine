@@ -1,0 +1,33 @@
+vo: ar/vo-ar-raw.mp3
+placement: engine/place_ar.py
+rtl: true
+font: Cairo
+hook:
+- 600 طفل
+- عاصفة واحدة
+labels:
+  kits: كسوة
+  children: طفل
+  camps: مخيمات
+numbers:
+  six: 37.47
+  kits: 38.25
+  children: 40.64
+  four: 41.58
+  camps: 42.21
+  out: 43.2
+speaker_name: م. يوسف مصباح الزيان
+speaker_title: المدير العام · مؤسسة دعوة الإغاثية
+speaker_subs:
+- - في مؤسسة دعوة الإغاثية،
+  - 53.38
+  - 55.14
+- - كل قطعة ملابس نوزّعها
+  - 55.6
+  - 56.94
+- - هي وعدٌ بالدفء والأمل
+  - 57.37
+  - 58.9
+- - لهؤلاء الأطفال.
+  - 58.95
+  - 60.68
