@@ -23,8 +23,12 @@ if AR:
 START=float(sys.argv[1]) if len(sys.argv)>1 else 0.0
 END=float(sys.argv[2]) if len(sys.argv)>2 else 62.1
 OUT=sys.argv[3] if len(sys.argv)>3 else BUILD+'full_v.mp4'
+import ramps
 S=[]
 for d in PROJ['shots']:
+    if 'ramp' in d:
+        d,warn=ramps.expand(d)
+        for w_ in warn: print('RAMP WARNING clip',d['clip'],w_,file=sys.stderr)
     d=dict(d); c=str(d.pop('clip')); cid=c if c=='GRID' else c.zfill(2); t0=d.pop('t0'); t1=d.pop('t1'); rm=[tuple(x) for x in d.pop('remap')]
     for k in ('z','dx','dy'):
         if k in d: d[k]=tuple(d[k])

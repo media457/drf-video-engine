@@ -9,3 +9,6 @@ __pycache__/
 build/
 /tmp/
 .DS_Store
+models/*.onnx
+models/*.tflite
+projects/*/analysis/
