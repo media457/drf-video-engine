@@ -4,7 +4,7 @@
 # What is in each clip (from the visual review). tags drive the shot <-> word matching.
 clips:
   '15': {desc: crying girl / girl's feet in water, tags: [suffering, child, cold, water], avoid: [[2.0, 13.0], [20.5, 60]]}
-  '14': {desc: tents and mud, tags: [suffering, tents, storm, gaza], avoid: []}
+  '14': {desc: tents and mud (barefoot boys from 2.8s - removed by client), tags: [suffering, tents, storm, gaza], avoid: [[2.8, 12]]}
   '17': {desc: tent in rain / two girls shivering / girl close, tags: [suffering, tents, rain, cold, child, bodies], avoid: []}
   '49': {desc: camera exits the door, truck reversing (stops ~6.5s), tags: [arrival, shipment, truck], avoid: [[0, 2.5]]}
   '02': {desc: carton on shoulder (4K60), tags: [arrival, unloading, hands, carton], avoid: []}

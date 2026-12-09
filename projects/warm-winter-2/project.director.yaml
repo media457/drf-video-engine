@@ -58,14 +58,14 @@ shots:
   - 1.06
   pre: cold
   fps: 30
-- clip: '14'
+- clip: '17'
   t0: 1.45
   t1: 3.91
   pre: cold
   fps: 30
   ramp:
     preset: breath
-    action: 0.9
+    action: 15.9
     hit: 0.67
   interp: flow
   z:
@@ -87,16 +87,16 @@ shots:
   dx:
   - -14
   - 14
-- clip: '14'
+- clip: '17'
   t0: 7.28
   t1: 8.93
   pre: cold
   fps: 30
-  remap:
-  - - 7.28
-    - 6.6
-  - - 8.93
-    - 8.25
+  ramp:
+    preset: breath
+    action: 8.9
+    hit: 0.66
+  interp: flow
   z:
   - 1.07
   - 1.09
@@ -414,23 +414,9 @@ shots:
   z:
   - 1.12
   - 1.1800000000000002
-- clip: '68'
+- clip: '56'
   t0: 43.21
   t1: 44.55
-  pre: warm
-  fps: 60
-  remap:
-  - - 43.21
-    - 0.1
-  - - 44.55
-    - 1.44
-  z:
-  - 1.12
-  - 1.1600000000000001
-  whip_in: 0.12
-- clip: '56'
-  t0: 44.55
-  t1: 45.67
   pre: warm
   fps: 30
   ramp:
@@ -440,10 +426,22 @@ shots:
   interp: flow
   mblur: 0.55
   z:
-  - 1.22
-  - 1.26
-  follow: 0.6
-  handheld: 3
+  - 1.12
+  - 1.1600000000000001
+  whip_in: 0.12
+- clip: '68'
+  t0: 44.55
+  t1: 45.67
+  pre: warm
+  fps: 60
+  remap:
+  - - 44.55
+    - 0.1
+  - - 45.67
+    - 1.22
+  z:
+  - 1.12
+  - 1.1700000000000002
 - clip: '61'
   t0: 45.67
   t1: 48.38
@@ -476,16 +474,16 @@ shots:
   dx:
   - -14
   - 14
-- clip: '68'
+- clip: '56'
   t0: 49.56
   t1: 50.61
   pre: warm
-  fps: 60
+  fps: 30
   remap:
   - - 49.56
-    - 3.1
+    - 3.2
   - - 50.61
-    - 4.15
+    - 4.25
   z:
   - 1.12
   - 1.1800000000000002
@@ -503,21 +501,19 @@ shots:
   - 1.12
   - 1.1600000000000001
   whip_in: 0.12
-- clip: '56'
+- clip: '68'
   t0: 52.09
   t1: 53.0
   pre: warm
-  fps: 30
+  fps: 60
   remap:
   - - 52.09
-    - 2.7
+    - 3.1
   - - 53.0
-    - 3.61
+    - 4.01
   z:
-  - 1.22
-  - 1.26
-  follow: 0.6
-  handheld: 3
+  - 1.12
+  - 1.1700000000000002
 - clip: '76'
   t0: 53.0
   t1: 62.1
@@ -754,3 +750,4 @@ color_match:
   - - 1.2035
     - -26.05
 color_match_strength: 0.6
+color_match_on: true

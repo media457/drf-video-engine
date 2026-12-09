@@ -116,6 +116,7 @@ shots = [copy.deepcopy(s) for s in P['shots'] if locked(s['t0'])]
 for s_ in shots:                                   # never repeat footage already used by a locked moment
     if s_.get('remap') and str(s_['clip']) != 'GRID':
         v = [b for _, b in s_['remap']]; used.setdefault(str(s_['clip']).zfill(2), []).append((min(v) - 0.3, max(v) + 0.3))
+LOCKED_USED = copy.deepcopy(used)
 plan = []; move_i = {}
 SLOTS = [c for seg in free for c in cuts_for(*seg)]
 # most specific slots choose first (a word like 'shoes' must get the shoe shot)
@@ -129,6 +130,7 @@ for i in sorted(range(len(SLOTS)), key=lambda i: -spec(SLOTS[i])):
     sc, s_in, cid = max(((score(c, tags, t0, dur * 1.6) + (c,)) for c in D['clips']), key=lambda x: x[0])
     if s_in is None: continue
     CHOICE[i] = (cid, s_in); history.append(cid); used.setdefault(cid, []).append((s_in, s_in + dur * 1.6))
+FINAL = {c: [r for r in v if True] for c, v in LOCKED_USED.items()}
 for i, (t0, t1) in enumerate(SLOTS):
     if i not in CHOICE: continue
     cid, s_in = CHOICE[i]; act = act_at(t0); dur = t1 - t0; tags = tags_for(t0, t1)
@@ -145,19 +147,22 @@ for i, (t0, t1) in enumerate(SLOTS):
             hit = float(np.clip(hit, 0.25, dur - 0.2))
             sh['ramp'] = dict(preset=act['ramp'], action=ac, hit=round(hit, 3))
             _, st = ramps.build(dur, ac, hit, act['ramp'])
-            if st['src_in'] < 0.05 or st['src_out'] > an['dur'] - 0.05:
+            clash = any(not (st['src_out'] <= x0 or st['src_in'] >= x1) for x0, x1 in FINAL.get(cid, []))
+            if st['src_in'] < 0.05 or st['src_out'] > an['dur'] - 0.05 or clash:
                 sh.pop('ramp')
             else:
                 if st['min_speed'] < 30 / fps: sh['interp'] = 'flow'
                 if st['max_speed'] > 1.8: sh['mblur'] = 0.55
                 why += f", ramp {act['ramp']} on action {ac}s -> '{key_word[0] if key_word else ''}'"
-                used.setdefault(cid, []).append((st['src_in'], st['src_out']))
+                FINAL.setdefault(cid, []).append((st['src_in'], st['src_out']))
         if 'ramp' not in sh:
+            if any(not (s_in + dur <= x0 or s_in >= x1) for x0, x1 in FINAL.get(cid, [])):
+                keep = used; used = FINAL; s_in = free_window(cid, dur) or s_in; used = keep
             speed = 0.6 if (slow_ok and act['name'] in ('suffering', 'promise', 'scale', 'care')) else 1.0
             s_end = s_in + dur * speed
             if s_end > an['dur'] - 0.05: speed = 1.0; s_end = s_in + dur
             sh['remap'] = [[round(t0, 3), round(s_in, 3)], [round(t1, 3), round(s_end, 3)]]
-            used.setdefault(cid, []).append((s_in, s_end))
+            FINAL.setdefault(cid, []).append((s_in, s_end))
         # camera move
         z0 = 1.04 + (0.08 if an['w'] > an['h'] else 0)
         if move == 'push': sh['z'] = [z0, z0 + 0.06]
