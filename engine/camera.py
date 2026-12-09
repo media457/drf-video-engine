@@ -84,3 +84,13 @@ def parallax(img, d, sx, sy):
     H, W = d.shape; gx, gy = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
     sx, sy = np.float32(sx), np.float32(sy)
     return cv2.remap(img.astype(np.float32), (gx - sx * (d - 0.5)).astype(np.float32), (gy - sy * (d - 0.5)).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+
+# ---------- colour matching ----------
+def lab_transfer(F, cm):
+    """apply per-clip Lab gain/offset (from tools/color_match.py) to all decoded frames"""
+    g = np.array([x[0] for x in cm], np.float32); o = np.array([x[1] for x in cm], np.float32)
+    out = np.empty_like(F)
+    for i, f in enumerate(F):
+        lab = cv2.cvtColor(f, cv2.COLOR_RGB2LAB).astype(np.float32) * g + o
+        out[i] = cv2.cvtColor(np.clip(lab, 0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB)
+    return out

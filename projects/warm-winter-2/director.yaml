@@ -1,0 +1,91 @@
+# Auto-director brief for Warm Winter 2.
+# The director reads: VO word timings + this brief + analysis/<clip>.json, and writes a full shot list.
+
+# What is in each clip (from the visual review). tags drive the shot <-> word matching.
+clips:
+  '15': {desc: crying girl / girl's feet in water, tags: [suffering, child, cold, water], avoid: [[2.0, 13.0], [20.5, 60]]}
+  '14': {desc: tents and mud, tags: [suffering, tents, storm, gaza], avoid: []}
+  '17': {desc: tent in rain / two girls shivering / girl close, tags: [suffering, tents, rain, cold, child, bodies], avoid: []}
+  '49': {desc: camera exits the door, truck reversing (stops ~6.5s), tags: [arrival, shipment, truck], avoid: [[0, 2.5]]}
+  '02': {desc: carton on shoulder (4K60), tags: [arrival, unloading, hands, carton], avoid: []}
+  '46': {desc: worker approaching with the bag, tags: [unloading, hands, workers], avoid: []}
+  '47': {desc: pulling the yellow bag, tags: [unloading, hands, raced], avoid: []}
+  '51': {desc: worker placing a carton, tags: [unloading, carton, placing], avoid: []}
+  '48': {desc: warehouse wide (60fps), tags: [warehouse, wide, inside], avoid: []}
+  '52': {desc: supervisor lifting a jacket, tags: [sorting, inspection, piece, jacket], avoid: []}
+  '54': {desc: checking the list, tags: [sorting, inspection, list], avoid: []}
+  '27': {desc: green jacket, tags: [item, jacket, piece], avoid: []}
+  '28': {desc: blue jacket, tags: [item, jacket, piece], avoid: []}
+  '32': {desc: beige outfit, tags: [item, outfit, piece], avoid: []}
+  '19': {desc: clothesline rows (banner until ~2s), tags: [care, sorting, rows, item], avoid: [[0, 2.2]]}
+  '20': {desc: shoes on a carton, tags: [shoes, size, item], avoid: []}
+  '35': {desc: hands placing a shoe, tags: [shoes, child, care, hands, placing], avoid: []}
+  '38': {desc: top-down kit assembly (outfit, socks, shoes), tags: [kit, outfit, socks, shoes, clothing], avoid: []}
+  '10': {desc: blouse embroidery macro (4K60), tags: [kit, clothing, detail, warm], avoid: []}
+  '12': {desc: brown outfit and shoes (4K60, landscape), tags: [kit, clothing, promise, warm], avoid: []}
+  '09': {desc: full warehouse (4K60), tags: [scale, kits, wide, warehouse], avoid: []}
+  '66': {desc: the rows, tags: [scale, rows, children, kits], avoid: []}
+  '56': {desc: two workers spreading bags, tags: [workers, effort], avoid: []}
+  '68': {desc: four workers bending (60fps), tags: [workers, effort, fatigue], avoid: []}
+  '61': {desc: timelapse of the floor filling (landscape), tags: [scale, effort, time, mercy], avoid: []}
+  '62': {desc: worker walking with bags toward camera (60fps), tags: [workers, ready, phase], avoid: []}
+  '11': {desc: full warehouse (4K60, banner until ~4s), tags: [scale, ready, reach, kits, wide], avoid: [[0, 4.3]]}
+
+# spoken word -> tags it calls for (EN; other languages map onto the EN slots)
+words:
+  storm: [storm, suffering]
+  gaza: [gaza, tents]
+  tents: [tents]
+  shelters: [tents]
+  wind: [rain, water, tents]
+  water: [water, rain]
+  cold: [cold, child]
+  heavy: [cold, bodies]
+  bodies: [bodies, child]
+  shipment: [shipment, truck]
+  arrived: [arrival, carton]
+  hands: [hands]
+  raced: [raced, unloading]
+  could: [placing, carton]
+  before: [placing, carton]
+  warehouse: [warehouse, inside]
+  piece: [piece, jacket]
+  sorted: [sorting, inspection]
+  care: [care, rows]
+  size: [size, shoes]
+  child: [child, placing]
+  outfit: [outfit, kit]
+  socks: [socks, kit]
+  shoes: [shoes, kit]
+  clothing: [clothing, detail]
+  promise: [promise, warm]
+  warmer: [warm, promise]
+  kits: [kits, scale]
+  children: [children, rows]
+  camps: [scale, wide]
+  effort: [effort, workers]
+  fatigue: [fatigue, workers]
+  mercy: [mercy, time]
+  phase: [phase, ready]
+  ready: [ready, scale]
+  reach: [reach, wide]
+
+# acts: pace = average shot length (s); ramp = preferred preset on action shots;
+# moves = camera moves cycled through the act; grade = engine preset
+acts:
+  - {name: suffering, t0: 0.0,   t1: 11.03, strict: true, pace: 2.0, ramp: breath,     moves: [push, drift, handheld, push], grade: cold, tags: [suffering]}
+  - {name: arrival,   t0: 12.10, t1: 21.19, pace: 1.1, ramp: speed_slam, moves: [follow, push, whip, handheld], grade: work, tags: [arrival, unloading]}
+  - {name: care,      t0: 21.19, t1: 33.25, pace: 1.4, ramp: hero,       moves: [push, handheld, drift, push], grade: warm, tags: [sorting, item, kit]}
+  - {name: promise,   t0: 33.25, t1: 37.47, pace: 2.1, ramp: breath,     moves: [push, parallax], grade: warm, tags: [kit, warm]}
+  - {name: scale,     t0: 37.47, t1: 43.21, pace: 1.9, ramp: drift,      moves: [parallax, push, drift], grade: warm, tags: [scale]}
+  - {name: effort,    t0: 43.21, t1: 53.0,  pace: 1.2, ramp: speed_slam, moves: [whip, follow, drift, push], grade: warm, tags: [workers, effort, scale]}
+
+# time ranges copied unchanged from project.yaml (signature moments)
+locks:
+  - [0.0, 1.45]      # hook: crying girl
+  - [11.03, 12.10]   # black silence
+  - [23.15, 24.69]   # one / by / one cards
+  - [29.30, 33.25]   # kit assembly synced to outfit / socks / shoes
+  - [37.47, 39.71]   # 600 grid + counter
+  - [45.67, 48.38]   # timelapse
+  - [53.0, 68.9]     # director speech + end card

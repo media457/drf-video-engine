@@ -9,7 +9,7 @@ W,H=720,1280; FPS=30
 DW,DH=792,1408   # decode size (1.1x headroom)
 ROOT=FOOTAGE+''
 import yaml
-PROJ=yaml.safe_load(open(os.path.join(PROJECT,'project.yaml')))
+PROJ=yaml.safe_load(open(os.environ.get('DRF_PROJECT_FILE') or os.path.join(PROJECT,'project.yaml')))
 INFO={str(k).zfill(2):v for k,v in PROJ['clips'].items()}
 def P(cid): return ROOT+INFO[cid]
 def cl(x,a=0,b=1): return min(max(x,a),b)
@@ -67,6 +67,8 @@ class Shot:
     def load(s):
         a=min(v for _,v in s.remap)-0.05; b=max(v for _,v in s.remap)+0.1
         s.a=a; s.F=decode(P(s.cid),a,b,s.fps,s.interp is True,s.xoff); s.f=pchip([k for k,_ in s.remap],[v for _,v in s.remap])
+        cm=PROJ.get('color_match',{}).get(s.cid) if (PROJ.get('color_match_on') or os.environ.get('DRF_COLOR_MATCH')=='1') else None
+        if cm: s.F=camera.lab_transfer(s.F,cm)
         s.path=camera.track_path(s.F,s.fps) if s.follow else None
         if s.parallax: s.D=camera.depth(s.F[len(s.F)//2],key=(s.cid,a))
     def src(s,t):

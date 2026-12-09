@@ -48,6 +48,22 @@ github.com/fabio-sim/Depth-Anything-ONNX (release v2.0.0) و `blaze_face_short_r
   pre: warm
 ```
 
+## المخرج الآلي والألوان / Auto-director & colour
+
+```bash
+python3 tools/analyze_footage.py                 # 1. حلّل اللقطات
+python3 tools/director.py [--seed 2] [--use-style]   # 2. المخرج يكتب المونتاج من النص والفويس
+python3 build.py --project-file projects/<p>/project.director.yaml --name X_director
+python3 tools/color_match.py [--ref 38 | --style] [--apply]   # توحيد ألوان اللقطات
+python3 tools/style_from_ref.py ref.mp4 --name look           # ستايل + LUT من فيديو مرجعي
+```
+
+- `director.yaml`: وصف كل مقطع ووسومه، الكلمات ← الوسوم، الفصول (الإيقاع، الرامب، الحركات، الدرجة اللونية)، والمقاطع المقفلة (اللحظات المعتمدة لا تتغير).
+- مخرجات المخرج: `project.director.yaml` + `director-plan.md` (لماذا اختار كل لقطة) + `director-board.jpg`.
+- كل قطع يقع على بداية كلمة، والمخرج يفضّل الوقفات وحدود الفصول، ويتجنب القطع على أدوات الربط.
+- `--seed` يعطي نسخة إخراج مختلفة بنفس القواعد.
+- `<name>.cube` يعمل في Premiere و After Effects (Lumetri) و Resolve.
+
 ## البنية / Layout
 
 ```
