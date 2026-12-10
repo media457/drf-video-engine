@@ -86,3 +86,8 @@ planned and unplanned silences, and speaker level. Prints PASS/FAIL per check.
 - تأكيد التكلفة قبل استخدام رصيد Higgsfield.
 - الصوت: -14 LUFS، ذروة ≤ -1 dBTP، بلا موسيقى (مؤثرات + همهمات تحت الفويس).
 - المخرجات: 720x1280، 30fps.
+
+## المشاريع / Projects
+
+- `projects/warm-winter-2` — شتاء دافئ 2 (البركس)، يُبنى بـ `build.py`.
+- `projects/al-naseem` — توزيع مخيم النسيم، خط إنتاج سينمائي أحدث (ماتش كت، تايم لابس، كاميرا 3D، كابشن «من البرد إلى الدفء»، خط التقدّم). راجع `projects/al-naseem/README.md`.
