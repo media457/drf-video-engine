@@ -6,12 +6,13 @@ for x in sorted(glob.glob(ROOT+'/**/*.*',recursive=True)): FILES.setdefault(os.p
 DW,DH=1080,1920
 OUT=os.environ.get('BISAN_WORK','/home/user/bisan')+'/prep'; os.makedirs(OUT,exist_ok=True)
 DN='hqdn3d=1.2:1.0:5:4'
-def prep(key,clip,a,b,tl=1,stab=False,fps=30):
+def prep(key,clip,a,b,tl=1,stab=False,fps=30,retime=None):
     out=f'{OUT}/{key}.mp4'
     if os.path.exists(out): return out
     tmp=out+'.tmp.mp4'
     sc=f"scale={DW}:{DH}:force_original_aspect_ratio=increase:flags=lanczos,crop={DW}:{DH}"
-    pre=['ffmpeg','-nostdin','-v','error','-y','-ss',str(max(a-0.0,0)),'-to',str(b),'-i',FILES[clip]]
+    pad=0 if tl>1 else 0.5      # tail padding: renderer maps 1 output frame -> 1 prep frame, never runs short
+    pre=['ffmpeg','-nostdin','-v','error','-y','-ss',str(max(a-0.0,0)),'-to',str(b+pad),'-i',FILES[clip]]
     st=''
     if stab:
         trf=f'{OUT}/{key}.trf'
@@ -20,17 +21,32 @@ def prep(key,clip,a,b,tl=1,stab=False,fps=30):
     if tl>1:
         # short shutter blur from consecutive SOURCE frames, then decimate (crisp hyperlapse, no ghosting)
         vf=f"{DN}{st},tmix=frames=2,setpts=(PTS-STARTPTS)/{tl},fps={fps},{sc}"
+    elif retime and retime[0]=='const':
+        # constant speed change: retime then motion-compensated interpolation -> exactly 1 frame per output frame
+        sp=retime[1]
+        vf=f"{DN}{st},fps=30,setpts=(PTS-STARTPTS)/{sp:.5f},minterpolate=fps={fps}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,{sc}"
+    elif retime and retime[0]=='hi':
+        # speed ramp: 120 fps optical-flow master, renderer picks the nearest frame
+        vf=f"{DN}{st},fps=30,minterpolate=fps=120:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,{sc}"
     else:
         vf=f"{DN}{st},fps={fps},{sc}"
     subprocess.run(pre+['-vf',vf,'-an','-c:v','libx264','-preset','fast','-crf','11','-pix_fmt','yuv420p',tmp],check=True)
     os.replace(tmp,out); return out
-def key_of(d): return d.get('key') or f"{d['clip']}_{d['a']}_{d['b']}"
+def retime_of(d):
+    if d.get('tl'): return None
+    if d.get('ramp'): return ('hi',)
+    sp=(d['b']-d['a'])/d['dur']
+    return ('const',sp) if abs(sp-1)>0.02 else None
+def key_of(d):
+    if d.get('key'): return d['key']
+    r=retime_of(d); k=f"{d['clip']}_{d['a']}_{d['b']}"
+    return k if r is None else k+(f"_c{r[1]:.3f}" if r[0]=='const' else '_hi')
 if __name__=='__main__':
     sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
     from timeline import S
     from concurrent.futures import ThreadPoolExecutor
     jobs=[d for d in S]
     jobs.sort(key=lambda d:-(d['b']-d['a']))
-    def run(d): return prep(key_of(d),d['clip'],d['a'],d['b'],tl=d.get('tl',1),stab=d.get('stab',False))
+    def run(d): return prep(key_of(d),d['clip'],d['a'],d['b'],tl=d.get('tl',1),stab=d.get('stab',False),retime=retime_of(d))
     with ThreadPoolExecutor(int(os.environ.get('J','4'))) as ex:
         for r in ex.map(run,jobs): print(r,flush=True)

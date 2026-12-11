@@ -21,3 +21,9 @@ python3 audio/mix_ar.py
 # concat main + end card, ONE final encode (libx264 slow crf 16, film) + aac 256k
 ```
 Media is never committed.
+
+## v2 (2026-12-11): smooth motion
+- Every speed change is done in `prep.py` with motion-compensated interpolation (`minterpolate` mci/aobmc):
+  constant-speed shots are retimed to exactly one frame per output frame; speed ramps get a 120 fps optical-flow master.
+- `render.py` maps output frames 1:1 to prep frames (no fractional frame blending, which caused judder and duplicate frames).
+- Preps are tail-padded by 0.5 s so a shot never runs short of frames.

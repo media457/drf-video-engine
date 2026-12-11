@@ -2,7 +2,7 @@
 import sys,os,math,subprocess,numpy as np,cv2
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from look import grade,lerp_look,shot_stats,LOOK,W,H
-from prep import prep,key_of,DW,DH
+from prep import prep,key_of,retime_of,DW,DH
 FPS=30
 def cl(x,a=0.0,b=1.0): return min(max(x,a),b)
 def eio(x): x=cl(x); return 0.5-0.5*math.cos(math.pi*x)
@@ -61,7 +61,7 @@ def camera(img,z,fx,fy,yaw,pitch,roll,dx=0,dy=0):
 class Shot:
     def __init__(s,d): s.d=d; s.R=None
     def load(s):
-        d=s.d; p=prep(key_of(d),d['clip'],d['a'],d['b'],tl=d.get('tl',1),stab=d.get('stab',False))
+        d=s.d; p=prep(key_of(d),d['clip'],d['a'],d['b'],tl=d.get('tl',1),stab=d.get('stab',False),retime=retime_of(d))
         s.R=Reader(p)
         smp=[cv2.resize(s.R.get(int(s.R.n*k)),(270,480)) for k in (0.2,0.5,0.8)]
         s.R.close(); s.corr,s.gain=shot_stats(smp)
@@ -69,10 +69,13 @@ class Shot:
     def frame(s,t,i):
         d=s.d; u=cl(t/d['dur'])
         ramp=d.get('ramp')
-        su=pchip(ramp,u) if ramp else u
-        fi=cl(su)*(s.R.n-1); k=int(fi); w=fi-k
-        blend=(not d.get('tl')) and ((d['b']-d['a'])/d['dur']<0.95 or ramp is not None)
-        if not blend: img=s.R.get(int(round(fi)))
+        if ramp:   # 120 fps optical-flow master: position by absolute source time
+            fi=cl(pchip(ramp,u))*(d['b']-d['a'])*120
+        else:      # prep is already retimed to the output rate: strict 1:1 frame mapping
+            fi=t*FPS
+        fi=min(fi,s.R.n-1); k=int(fi); w=fi-k
+        blend=False   # all retiming is done with optical flow in prep -> always take the nearest frame
+        if not blend: img=s.R.get(int(round(fi)) if ramp else int(fi+1e-6))
         else:
             a=s.R.get(k)
             img=a if w<0.08 or w>0.92 or k+1>=s.R.n else cv2.addWeighted(a,1-w,s.R.get(k+1),w,0)
