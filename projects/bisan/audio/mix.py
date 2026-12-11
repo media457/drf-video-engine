@@ -21,7 +21,7 @@ for a,b,at in VO_SEGS:
     add(VO,at,1.0,ss=a,dur=b-a+0.12,extra='afade=t=in:d=0.02,afade=t=out:st=%.2f:d=0.12'%(b-a))
 # live cheer: the shout is at src 1.0-4.0 -> src 3.3 lands on the cut to the cheer shot (74.0)
 CH_AT=71.5
-add(FILES['IMG_0415'],CH_AT,1.7,ss=0.8,dur=4.8,extra="highpass=f=120,afftdn=nf=-25,volume='if(lt(t,2.35),0.3,min(1,0.3+(t-2.35)*7))':eval=frame,afade=t=in:d=0.6,afade=t=out:st=3.9:d=0.9")
+add(FILES['IMG_0415'],CH_AT+1.95,1.7,ss=2.75,dur=2.85,extra="highpass=f=120,afftdn=nf=-25,afade=t=in:d=0.04,afade=t=out:st=1.95:d=0.9")  # starts AFTER the cameraman's 1-2-3 count (src 0.9-2.6): only the kids' cheer
 add(F('mixkit-kids-playing-and-laughing-2261.wav'),76.3,1.0,dur=2.0,extra='highpass=f=200,afade=t=in:d=0.3,afade=t=out:st=1.4:d=0.6')
 add(F('mixkit-kids-playing-and-laughing-2261.wav'),77.6,0.9,dur=2.0,extra='highpass=f=200,afade=t=in:d=0.3,afade=t=out:st=1.4:d=0.6')
 add(F('mixkit-busy-park-playground-with-kids-playing-2264.wav'),75.8,2.4,ss=27,dur=4.0,extra='afade=t=in:d=0.8,afade=t=out:st=3.2:d=0.8')
