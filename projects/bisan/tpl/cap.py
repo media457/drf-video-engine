@@ -8,12 +8,13 @@ from timeline import VO_SEGS,END
 W,H=1080,1920; K=1.5
 FONT=os.environ.get('THMANYAH_BOLD','/mnt/user-data/uploads/Fonts/thmanyahserifdisplay-Bold.otf')
 BRAND=os.environ.get('DRF_BRAND','/tmp/drf-video-engine/brand/')
-FS=int(58*K)
+LANG=os.environ.get('VLANG','ar')
+FS=int((58 if LANG=='ar' else 44)*K)
 CF=ImageFont.truetype(FONT,FS,layout_engine=ImageFont.Layout.RAQM)
 dd=ImageDraw.Draw(Image.new('L',(1,1)))
-DIR='rtl'
+DIR='rtl' if LANG=='ar' else 'ltr'
 def tl(s): return dd.textlength(s,font=CF,direction=DIR) if s else 0
-HH=int(FS*1.9); BL=int(FS*1.3); LH=int(FS*1.42); Y0=int(840*K)
+HH=int(FS*1.9); BL=int(FS*1.3); LH=int(FS*(1.42 if LANG=='ar' else 1.36)); Y0=int(840*K)
 PADL=int(6*K)
 def line_mask(text,key):
     w=int(tl(text))+2*PADL
@@ -21,7 +22,10 @@ def line_mask(text,key):
     ma=np.array(m,np.float32)/255; km=np.zeros_like(ma)
     if key and key in text:
         st=text.index(key); pre=text[:st]
-        x1=w-PADL-(tl(pre.rstrip())+tl(' ') if pre.strip() else 0); x0=x1-tl(key)
+        if DIR=='rtl':
+            x1=w-PADL-(tl(pre.rstrip())+tl(' ') if pre.strip() else 0); x0=x1-tl(key)
+        else:
+            x0=PADL+tl(pre); x1=x0+tl(key)
         a,b=max(int(x0)-3,0),min(int(x1)+3,w); km[:,a:b]=ma[:,a:b]
     return ma,km
 # 26 VO phrases (VO seconds, from silence detection)
@@ -88,6 +92,53 @@ def build(GT,PH,off,tl):
             G.append(dict(text=text,ext=ext,tim=tim))
         G2.append(dict(lines=G,key=key))
     return G2
+GT_EN=[(["In Bisan Camp"],"Bisan",[0]),
+(["Children Learn To Wait","Before They Learn To Play"],"Wait",[1]),
+(["They Wait Their Turn","And Wait For A Warmth","That Must Not Come Late"],"Warmth",[2,3]),
+(["And Among Them,","Small Hearts"],"Small Hearts",[4]),
+(["Carrying More Pain","Than They Can Bear"],"Pain",[5]),
+(["Then The Team Arrived"],"The Team",[6]),
+(["Bending Down To Them,","Measuring Warmth","With Their Own Hands"],"Measuring Warmth",[7,8]),
+(["For Every Child,","A Complete Outfit"],"Complete Outfit",[9]),
+(["From Head To Toe"],None,[10]),
+(["The Bombing","Is Not Far Away"],"Bombing",[11]),
+(["But The Work","Never Stopped"],"Never Stopped",[12]),
+(["Tent After Tent,","Door After Door"],"Tent After Tent",[13,14]),
+(["The Same Child,","The Same Place"],None,[15,16]),
+(["But The Story","Has Changed"],"Changed",[17]),
+(["And Those Who","Cannot Stand"],None,[18]),
+(["Warmth Reached Them","Where They Sit"],"Warmth",[19]),
+(["And With The Warmth"],None,[20]),
+(["Smiles Returned","To Their Faces"],"Smiles",[21]),
+(["And Today","The Waiting Is Over"],"Waiting Is Over",[22,23]),
+(["Dawah Relief Foundation"],"Dawah Relief",[24]),
+(["Warmth That Reaches Where","The Cold Is Harshest"],"Warmth",[25])]
+GT_NO=[(["I Bisan-Leiren"],"Bisan-Leiren",[0]),
+(["Lærer Barna Å Vente,","Før De Lærer Å Leke"],"Vente",[1]),
+(["De Venter På Tur","Og Venter På En Varme","Som Ikke Må Komme For Sent"],"Varme",[2,3]),
+(["Og Blant Dem,","Små Hjerter"],"Små Hjerter",[4]),
+(["Som Bærer Mer Smerte","Enn De Kan Tåle"],"Smerte",[5]),
+(["Så Kom Teamet"],"Teamet",[6]),
+(["De Bøyde Seg Ned Til Dem","Og Målte Varmen","Med Egne Hender"],"Målte Varmen",[7,8]),
+(["Til Hvert Barn,","Et Komplett Antrekk"],"Komplett Antrekk",[9]),
+(["Fra Topp Til Tå"],None,[10]),
+(["Bombingen Er","Ikke Langt Unna"],"Bombingen",[11]),
+(["Men Arbeidet","Stoppet Aldri"],"Stoppet Aldri",[12]),
+(["Telt Etter Telt,","Dør Etter Dør"],"Telt Etter Telt",[13,14]),
+(["Det Samme Barnet,","Det Samme Stedet"],None,[15,16]),
+(["Men Historien","Har Endret Seg"],"Endret Seg",[17]),
+(["Og De Som","Ikke Kan Stå"],None,[18]),
+(["Fikk Varmen","Der De Sitter"],"Varmen",[19]),
+(["Og Med Varmen"],None,[20]),
+(["Kom Smilene Tilbake"],"Smilene",[21]),
+(["Og I Dag","Er Ventetiden Over"],"Ventetiden Over",[22,23]),
+(["Dawah Relief Foundation"],"Dawah Relief",[24]),
+(["Varme Som Når Frem","Dit Kulden Er Hardest"],"Varme",[25])]
+if LANG!='ar':
+    import json
+    PLACE=json.load(open(os.environ.get('BISAN_WORK','/home/user/bisan')+f'/vo/{LANG}_place.json'))   # [[vo_a,vo_b,at],...] x26
+    PH=[(at,at+b-a) for a,b,at in PLACE]; off=lambda v:v
+    GT=GT_EN if LANG=='en' else GT_NO
 GROUPS=build(GT,PH,off,tl)
 def eo(x): x=min(max(x,0),1); return 1-(1-x)**3
 def ss(x): x=min(max(x,0),1); return x*x*(3-2*x)
