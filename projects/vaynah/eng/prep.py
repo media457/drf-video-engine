@@ -3,6 +3,9 @@ import subprocess,os,glob,sys,json
 ROOT=os.environ.get('VAY_FOOTAGE','/mnt/user-data/uploads/بركس-20261209T110546Z-1-001/فاينا نورواي')
 FILES={}
 for x in sorted(glob.glob(ROOT+'/**/*.*',recursive=True)): FILES.setdefault(os.path.basename(x).rsplit('.',1)[0],x)
+NEW=os.environ.get('VAY_NEW','/mnt/user-data/uploads/بركس-20261209T110546Z-1-001/drive-download-20261213T180356Z-1-001')
+for i,x in enumerate(sorted(glob.glob(NEW+'/*.mp4'))): FILES['N%02d'%(i+1)]=x
+for i in range(9): FILES['T%d'%(i+1)]='/home/user/vaynah/thx/t%d.mp4'%(i+1)
 FILES['INTERVIEW']=os.environ.get('VAY_INTERVIEW','/home/user/vaynah/interview.mp4')
 DW,DH=1080,1920
 _fc={}
@@ -10,6 +13,7 @@ def SRCFPS(clip):
     if clip not in _fc:
         r=subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=r_frame_rate','-of','csv=p=0',FILES[clip]],capture_output=True,text=True).stdout.strip().splitlines()[0].split(',')[0].split('/')
         _fc[clip]=float(r[0])/float(r[1] if len(r)>1 else 1)
+        if _fc[clip]>250: _fc[clip]=60.0
     return _fc[clip]
 OUT=os.environ.get('VAY_WORK','/home/user/vaynah')+'/prep'; os.makedirs(OUT,exist_ok=True)
 DN='hqdn3d=1.2:1.0:5:4'
