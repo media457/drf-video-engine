@@ -79,7 +79,7 @@ add(9.667,clip='INTERVIEW',a=24.9,b=34.567,look='mid',z=[(0,1.06),(1,1.12)],labe
 thanks('T6',tin=B)
 # ---------- 5. TENT TO TENT (no VO: steps, wind, hums) ----------
 mark('delivery')
-add(3.0, clip='N22',a=0.0,b=6.0,tl=2.0,stab=True,look='mid',z=[(0,1.04),(1,1.12)],tin=Z,label='TL team walks between tents')
+add(3.0, clip='N22',a=0.0,b=7.5,tl=2.5,stab=True,look='mid',z=[(0,1.04),(1,1.12)],tin=Z,label='TL team walks between tents')
 add(2.6, clip='N20',a=4.4,b=7.4,look='mid',z=[(0,1.06),(1,1.12)],yaw=[(0,2),(1,-1)],tin=W,label='bags carried through the camp')
 add(2.8, clip='N23',a=2.4,b=5.4,look='mid',ramp=[(0,0),(0.35,0.55),(1,1)],z=[(0,1.04),(1,1.12)],tin=WL,label='bag handed into the tent (ramp)')
 add(2.8, clip='N21',a=6.0,b=9.4,look='mid',z=[(0,1.04),(1,1.18)],label='walks into the tent')
@@ -117,8 +117,12 @@ add(6.9, clip='N31',a=2.0,b=8.9,look='warm',z=[(0,1.02),(1,1.12)],fade_out=1.0,l
 # calm pass (v3, client): no whips, no yaw/roll/pitch wobble; soft dissolves; zoom-through only where a chapter opens;
 # thanks shots always open on a clean cut so the child's word is never under a transition
 CHAPTER_STARTS={M[k] for k in ('arrival','pieces','delivery','meeting','beforeafter')}
+LEAK_AT={M[k] for k in ('pieces','interview','delivery','beforeafter','close')}   # warm light-leak on chapter turns
+JOY=set()
 for d in S:
     for k in ('yaw','roll','pitch'): d.pop(k,None)
+    if d['look']=='warm' and not d['label'].startswith('THANKS'): d['bloom']=[(0,0.10),(1,0.10)]
+    if d['start'] in LEAK_AT and not d['label'].startswith('THANKS'): d['tin']=dict(type='leak',dur=0.9); continue
     t=d.get('tin')
     if not t: continue
     if d['label'].startswith('THANKS'): d.pop('tin'); continue

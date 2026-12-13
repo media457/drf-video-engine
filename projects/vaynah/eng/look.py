@@ -1,6 +1,6 @@
 # look.py (Bisan, 1080x1920): clean natural grade. Per-shot WB/exposure are computed ONCE per shot (no flicker).
-import numpy as np, cv2
-W,H=1080,1920
+import numpy as np, cv2, os
+W,H=(540,960) if os.environ.get("PREVIEW") else (1080,1920)
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32)
 VIG=(1-0.14*np.clip((np.sqrt(((xx-W/2)/(W*0.62))**2+((yy-H*0.46)/(H*0.6))**2)-0.55)/0.7,0,1)**2)[...,None].astype(np.float32)
 _rng=np.random.default_rng(7)

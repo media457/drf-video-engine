@@ -138,6 +138,21 @@ def defocus(A,B,q):
     s=math.sin(math.pi*cl(q)); sig=0.5+26*s
     a=cv2.GaussianBlur(A,(0,0),sig); b=cv2.GaussianBlur(B,(0,0),sig); e=eio(q)
     return a*(1-e)+b*e
+def light_leak(A,B,q,seed=0):
+    """film light leak: warm organic blobs bloom over the cut, A dissolves to B under the light"""
+    s_=math.sin(math.pi*cl(q)); e=eio(q)
+    rng=np.random.RandomState(seed)
+    cx=[rng.uniform(0.1,0.9) for _ in range(3)]; cy=[rng.uniform(0.1,0.9) for _ in range(3)]
+    L=np.zeros((H,W),np.float32)
+    for j in range(3):
+        px=(cx[j]+0.18*(q-0.5)*(1 if j%2 else -1))*W; py=(cy[j]+0.12*(q-0.5))*H
+        r=(0.35+0.15*j)*W
+        L+=np.exp(-(((xx-px)**2+(yy-py)**2)/(2*r*r)))*(0.9-0.2*j)
+    L=np.clip(L,0,1.4)[...,None]*s_
+    base=A*(1-e)+B*e
+    col=np.array([255,150,70],np.float32)   # amber
+    out=base*(1+0.55*L)+col*0.62*L+30*s_*L
+    return out
 def render(timeline,out,t0=0,t1=None,crf=12):
     T=max(s['start']+s['dur'] for s in timeline) if t1 is None else t1
     for a_,b_ in zip(timeline,timeline[1:]): a_['tout']=b_.get('tin',{}).get('dur',0)
@@ -167,6 +182,7 @@ def render(timeline,out,t0=0,t1=None,crf=12):
                 elif typ=='whip': frame=whip(frame,img,a,sh.d['tin'].get('dir',1))
                 elif typ=='zoom': frame=zoom_through(frame,img,a)
                 elif typ=='blur': frame=defocus(frame,img,a)
+                elif typ=='leak': frame=light_leak(frame,img,a,seed=int(sh.d['start']*10)%97)
                 else: frame=img if a>=0.5 else frame
         for d in timeline:
             if d.get('fade_in') and d['start']<=t<d['start']+d['fade_in']: frame=frame*eio((t-d['start'])/d['fade_in'])
