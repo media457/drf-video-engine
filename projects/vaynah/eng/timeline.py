@@ -31,7 +31,7 @@ add(3.2, clip='N17',a=0.0,b=3.2,look='cold',z=[(0,1.02),(1,1.28)],fy=[(0,0.55),(
 add(2.4, clip='IMG_9976',a=1.1,b=2.45,look='cold',z=[(0,1.06),(1,1.30)],fy=[(0,0.45),(1,0.66)],tin=B,label='barefoot girl tilt to feet')
 add(2.6, clip='IMG_0275',a=0.0,b=2.8,look='cold',z=[(0,1.35),(1,1.42)],fy=[(0,0.74),(1,0.72)],fx=[(0,0.45),(1,0.48)],label='sandals close')
 add(2.6, clip='IMG_9997',a=36.0,b=38.8,look='cold',z=[(0,1.30),(1,1.36)],fy=[(0,0.74),(1,0.74)],label='barefoot boy feet')
-add(3.6, clip='N25',a=0.2,b=3.8,look='cold',z=[(0,1.55),(1,1.80)],fy=[(0,0.27),(1,0.25)],fx=[(0,0.48),(1,0.48)],label='boy in brown coat, face (mouth closed)')
+add(3.6, clip='IMG_0081',a=0.0,b=2.2,look='cold',z=[(0,1.10),(1,1.20)],label='small boy waits (slow)')
 add(3.8, clip='IMG_0254',a=0.5,b=4.3,look='cold',z=[(0,1.06),(1,1.14)],tin=D,fade_out=0.3,label='volunteer opens kit for boy')
 # ---------- 3a. ARRIVAL ----------
 mark('arrival')
@@ -92,24 +92,21 @@ add(3.2, clip='IMG_0078',a=0.2,b=2.8,look='warm',ramp=[(0,0),(0.5,0.38),(1,1)],z
 add(4.0, clip='N06',a=4.6,b=7.0,look='warm',z=[(0,1.04),(1,1.12)],tin=B,label='SLOW-MO 240: girl waves')
 thanks('T4',tin=W)
 mark('vo6')
-add(4.0, clip='N11',a=25.0,b=33.0,look='warm',ramp=[(0,0),(0.35,0.62),(1,1)],z=[(0,1.04),(1,1.14)],tin=B,label='shoes tied -> stands up proud (ramp)')
-add(3.5, clip='N07',a=19.0,b=26.0,look='warm',z=[(0,1.04),(1,1.12)],tin=W,label='red vest girl ready, waves')
+add(3.4, clip='N11',a=31.9,b=35.3,look='warm',z=[(0,1.04),(1,1.14)],tin=B,label='shoes tied -> stands up proud (ramp)')
+add(2.8, clip='N07',a=23.6,b=26.4,look='warm',z=[(0,1.04),(1,1.12)],tin=W,label='red vest girl ready, waves')
 add(3.6, clip='IMG_0280',a=6.0,b=10.0,look='warm',z=[(0,1.04),(1,1.14)],label='hood girl smiles')
-add(4.4, clip='IMG_9936',a=29.0,b=35.0,look='warm',z=[(0,1.04),(1,1.16)],label='ICON big smile')
-add(3.8, clip='IMG_0302',a=12.6,b=16.4,look='warm',z=[(0,1.04),(1,1.12)],label='white hoodie, thumbs up, shy smile')
+add(3.1, clip='IMG_9936',a=30.0,b=33.1,look='warm',z=[(0,1.04),(1,1.16)],label='ICON big smile')
 thanks('T8',tin=B)
 # ---------- 7. BEFORE / AFTER ----------
 mark('beforeafter')
 mark('after1')
 add(3.2, clip='IMG_0267',a=6.4,b=10.0,look='warm',z=[(0,1.14),(1,1.20)],tin=Zs,label='AFTER boy')
 mark('after2')
-add(3.4, clip='IMG_9989',a=0.6,b=4.8,look='warm',z=[(0,1.10),(1,1.18)],tin=Zs,label='AFTER girl thumbs')
+add(4.2, clip='IMG_9989',a=0.6,b=4.8,live=-3,look='warm',z=[(0,1.10),(1,1.18)],tin=Zs,label='AFTER girl thumbs')
 add(3.0, clip='N04',a=0.8,b=5.2,look='warm',z=[(0,1.04),(1,1.12)],tin=W,label='thumbs up, new hoodie')
-add(2.8, clip='IMG_0259',a=4.0,b=11.0,look='warm',z=[(0,1.04),(1,1.08)],tin=WL,label='turns around')
-add(2.8, clip='IMG_0278',a=6.0,b=13.0,look='warm',z=[(0,1.04),(1,1.08)],tin=W,label='turns + proud')
+add(2.0, clip='IMG_0259',a=7.4,b=9.4,look='warm',z=[(0,1.04),(1,1.08)],tin=WL,label='turns around')
+add(2.6, clip='IMG_0278',a=13.1,b=15.7,look='warm',z=[(0,1.04),(1,1.08)],tin=W,label='turns + proud')
 add(2.6, clip='N01',a=0.3,b=3.3,look='warm',z=[(0,1.04),(1,1.12)],tin=WL,label='butterfly girl, white coat')
-add(2.2, clip='IMG_0301',a=1.4,b=4.0,look='warm',z=[(0,1.06),(1,1.12)],tin=W,label='thumbs up S')
-add(3.0, clip='N08',a=7.0,b=12.0,look='warm',z=[(0,1.04),(1,1.12)],tin=WL,label='R hoodie girl smiles')
 thanks('T9',tin=B)
 # ---------- 8. THANK YOU VAYNAH + CLOSE ----------
 mark('thanksmontage')
@@ -131,4 +128,4 @@ for d in S:
 END=round(_c[0],3)
 # VO line -> video time
 VO_AT={1:M['open']+3.2, 2:M['cold']+0.6, 3:M['arrival']+7.2, 4:M['stopmo']+0.2, 5:M['laying']+1.0,
-       6:M['vo6']+0.3, 7:M['beforeafter']+0.6, 8:M['vo8']+0.2}
+       6:M['vo6']+0.3, 7:M['beforeafter']+0.2, 8:M['vo8']+0.2}
