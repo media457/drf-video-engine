@@ -1,0 +1,4 @@
+#!/bin/sh
+# Outro sound (user-approved 2026-12-13): 4 Epidemic Sound SFX downloaded via the user's PC into بركس/outro-sfx.
+# impact peak 1.65s -> lock 2.55 (at 0.9); swoosh peak on the disc turn; breeze under the hands; chime onset on the star (2.2).
+cd /home/user/vaynah/es && ffmpeg -v error -y -i impact.mp3 -ss 0.6 -i swoosh.mp3 -t 3.4 -i breeze.mp3 -ss 4.6 -i chime.mp3 -ss 4 -t 5 -i /mnt/project-files/winter-warm-2/audio/hums.mp3 -filter_complex "[0:a]aresample=48000,adelay=900|900,volume=1.0[a];[1:a]aresample=48000,afade=t=in:d=0.08,volume=0.55[b];[2:a]aresample=48000,afade=t=out:st=2.6:d=0.8,adelay=400|400,volume=0.32[c];[3:a]aresample=48000,adelay=2200|2200,volume=0.5[d];[4:a]aresample=48000,afade=t=in:d=0.8,afade=t=out:st=3.2:d=1.8,adelay=2450|2450,volume=0.16[e];[a][b][c][d][e]amix=inputs=5:normalize=0,atrim=0:7,afade=t=out:st=6.0:d=1.0,loudnorm=I=-16:TP=-1.5[m]" -map "[m]" -ar 48000 outro_es.wav

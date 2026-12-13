@@ -23,6 +23,7 @@ ly,lx=np.mgrid[0:LS,0:LS].astype(np.float32); c0=LS/2
 lr=np.hypot(lx-c0,ly-c0)/c0
 ink=np.clip((235-rgb[...,0])/200.,0,1)              # how "green" a pixel is (anti-aliased)
 inner=lr<0.50
+WIN=np.clip((0.497-lr)/0.006,0,1).astype(np.float32)
 # disc: everything, with the emblem area painted white
 disc=rgb.copy(); disc[inner]=(254,254,254)
 L_disc=np.dstack([disc,al*255]).astype(np.float32)
@@ -141,39 +142,37 @@ for n_ in range(int(DUR*FPS)):
     # god rays + halo behind the seal (after the lock they bloom, then settle)
     lk=eio((t-LOCK+0.15)/0.25); burst=math.exp(-max(t-LOCK,0)/0.45)*(t>LOCK-0.1)
     # ----- disc: swings in on its edge, with thickness -----
-    qd=eout((t-0.35)/1.9,3)
+    qd=eout((t-0.30)/1.30,3)          # disc lands flat by 1.6 s, before any emblem piece moves
     yaw=88*(1-qd); roll=-24*(1-qd); dz=1100*s*(1-qd)
     if t>0.3:
         th=int(14*s*2)+2
         shade=0.45+0.55*abs(math.cos(math.radians(yaw)))
-        # extrusion: dark-green slices behind the face, only visible while it turns
         if yaw>2:
             sl=np.dstack([np.broadcast_to(np.array([6,70,36],np.float32),(LS,LS,3)),silh*255]).astype(np.float32)
             for k in range(th,0,-2):
-                place(f,sl,(0,0,dz),yaw,0,roll,zoff=k*1.6/s*s,mul=cl((t-0.3)/0.3))
-        face=L_disc.copy(); face[...,:3]*=shade
-        # specular: a band of light rides across the face as it turns
+                place(f,sl,(0,0,dz),yaw,0,roll,zoff=k*1.6,mul=cl((t-0.3)/0.3))
+        face=L_disc.copy()
+        # emblem pieces are composed IN the seal's own surface (clipped to the inner window), so they stay
+        # perfectly registered to the disc in every frame, whatever the camera does
+        def piece(k,t0,d,dx,dy,ang,sc0=1.0):
+            if t<t0: return
+            q=eout((t-t0)/d,3); cxp,cyp=EMB[k+'_c']
+            M=cv2.getRotationMatrix2D((float(cxp),float(cyp)),ang*(1-q),sc0+(1-sc0)*q); M[0,2]+=dx*(1-q); M[1,2]+=dy*(1-q)
+            wp=cv2.warpAffine(EMB[k],M,(LS,LS),flags=cv2.INTER_LINEAR)
+            a=(wp[...,3]/255.*WIN*cl((t-t0)/0.3))[...,None]
+            face[...,:3]=face[...,:3]*(1-a)+G*a
+        piece('handL',1.45,0.85,-0.08*LS,0.30*LS,18)
+        piece('handR',1.55,0.85, 0.08*LS,0.30*LS,-18)
+        piece('cres',1.85,0.70,0,0,-110,0.7)
+        piece('star',2.20,0.35,0,0,-72,0.0)
+        face[...,:3]*=shade
         spec=np.exp(-((lx/LS*0.7+ly/LS*0.3)-(1.2-1.4*qd))**2/0.012)
         face[...,:3]=np.minimum(face[...,:3]+(IVORY*0.55)*spec[...,None]*(1-qd*0.6),255)
         A_DISC=place(f,face,(0,0,dz),yaw,0,roll,mul=cl((t-0.3)/0.3))
-    # ----- emblem pieces (in front of the disc, depth for parallax) -----
-    def piece(k,t0,d,fx,fy,froll,fz,fsc=1.0,extra=0.0):
-        qq=back((t-t0)/d,1.3) if fsc==1.0 else eout((t-t0)/d)
-        if t<t0: return 0
-        cxp,cyp=EMB[k+'_c']; rx,ry=cxp-c0,cyp-c0
-        settle=-28*s*eio((t-LOCK)/0.6)+0*extra
-        zz=fz*(1-qq)-36*s+28*s*eio((t-LOCK)/0.6)
-        sc=fsc+(1-fsc)*qq
-        place(f,EMB[k],(rx+fx*(1-qq),ry+fy*(1-qq),zz),yaw*0.0,0,froll*(1-qq),sc=sc,pivot=(cxp,cyp),mul=cl((t-t0)/0.25))
-        return qq
-    piece('handL',1.05,1.35,-520*s,140*s,28,-200*s)
-    piece('handR',1.15,1.35,520*s,140*s,-28,-200*s)
-    piece('cres',1.45,1.05,0,-60*s,-160,-260*s,fsc=0.4)
-    qs=piece('star',2.0,0.45,30*s,-30*s,-90,-300*s,fsc=0.1)
     # star ignition glint
-    gl=math.exp(-((t-2.35)/0.12)**2)*1.0+math.exp(-((t-5.0)/0.10)**2)*0.6
+    gl=math.exp(-((t-2.47)/0.10)**2)*0.9+math.exp(-((t-5.0)/0.10)**2)*0.6
     if gl>0.02:
-        sx,sy=EMB['star_c']; (u,v),=project(np.array([[sx-c0,sy-c0,-36*s]],np.float32))[0]
+        sx,sy=EMB['star_c']; (u,v),=project(np.array([[sx-c0,sy-c0,0]],np.float32))[0]
         for ang,ln in ((0,260),(90,260),(45,90),(135,90)):
             L=int(ln*s*gl); ca,sa=math.cos(math.radians(ang)),math.sin(math.radians(ang))
             ov=np.zeros((H,W),np.float32); cv2.line(ov,(int(u-ca*L),int(v-sa*L)),(int(u+ca*L),int(v+sa*L)),1.0,max(1,int(2*s)),cv2.LINE_AA)
@@ -187,8 +186,8 @@ for n_ in range(int(DUR*FPS)):
         if t>LOCK:
             R=RS+(t-LOCK)*900*s; w_=18*s+(t-LOCK)*60*s
             sw=np.exp(-((rr-R)/w_)**2)*math.exp(-(t-LOCK)/0.35)
-            f+=sw[...,None]*IVORY*0.55
-        f+=IVORY*0.22*math.exp(-max(t-LOCK,0)/0.12)*(t>LOCK)*np.exp(-(rr/(LS*0.7))**2)[...,None]
+            f+=sw[...,None]*IVORY*0.40
+        f+=IVORY*0.07*math.exp(-max(t-LOCK,0)/0.12)*(t>LOCK)*np.exp(-(rr/(LS*0.7))**2)[...,None]
     # hero hold: soft warm sweep across the whole seal
     qs2=(t-3.5)/1.1
     if 0<qs2<1:
@@ -196,7 +195,7 @@ for n_ in range(int(DUR*FPS)):
         band=np.exp(-(d/0.06)**2)*math.sin(math.pi*qs2)*A_DISC[...,0]
         f+=band[...,None]*IVORY*0.35
     # bloom, vignette, grain-free; fade in/out
-    hi=np.clip(f-200,0,None); f+=cv2.GaussianBlur(hi,(0,0),18*s)*0.6
+    hi=np.clip(f-248,0,None); f+=cv2.GaussianBlur(hi,(0,0),18*s)*0.35
     vig=np.clip(1-(rr/(0.95*H))**2.0,0.25,1)[...,None]
     k=eio(t/0.45)*eio((DUR-t)/1.1)
     p.stdin.write(np.clip(f*vig*k,0,255).astype(np.uint8).tobytes())
