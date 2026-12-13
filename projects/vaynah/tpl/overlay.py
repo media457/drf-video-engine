@@ -106,8 +106,8 @@ def star(f,t,qe,cx,cy,R,op,spd):
         x0,x1,y0,y1=int(cx-R-4),int(cx+R+4),int(cy-R-4),int(cy+R+4)
         m=np.zeros((y1-y0,x1-x0),np.float32); cv2.polylines(m,[np.int32(np.array(pts)-[x0,y0])],True,1.0,max(1,int(2*s)),cv2.LINE_AA)
         f[y0:y1,x0:x1]=f[y0:y1,x0:x1]*(1-m[...,None]*op*qe)+EMER*m[...,None]*op*qe
-ORN=[(0.10,0.055,30,8),(0.05,0.34,15,11),(0.06,0.60,13,-9),(0.13,0.905,44,6),
-     (0.87,0.915,28,-8),(0.95,0.42,15,-10),(0.86,0.19,22,10)]
+ORN=[(0.10,0.055,30,40),(0.05,0.34,15,-48),(0.06,0.60,13,52),(0.13,0.905,44,-32),
+     (0.87,0.915,28,36),(0.95,0.42,15,-45),(0.86,0.19,22,44)]   # last value = spin speed, deg/s, around own centre
 # soft green light hugging the frame edges (breathes slowly)
 _d=np.minimum(np.minimum(xx,W-1-xx),np.minimum(yy,H-1-yy))
 EDGE=(np.exp(-_d/(34*s))*0.85+np.exp(-_d/(110*s))*0.15)[...,None].astype(np.float32)
