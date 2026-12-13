@@ -43,32 +43,34 @@ duck='+'.join(f'between(t,{a-0.15:.2f},{b+0.25:.2f})' for a,b in speech)
 add(HUMS,0,0.26,extra=f"aloop=loop=6:size=2e9,atrim=0:{TOT},volume='if({duck},0.42,1)':eval=frame,afade=t=in:d=2.0,afade=t=out:st={TOT-3.0}:d=3.0")
 # ---- SFX (v5): all original, designed in audio/sfxgen.py (no library samples). Each placement gets its own variant.
 X=os.environ.get('SFX2',WORK+'/sfx2')+'/'
+SFXG=float(os.environ.get('SFXG','0.45'))   # user 23:17: SFX present but light
+def sx(p,at,vol,**k): add(p,at,vol*SFXG,**k)
 from itertools import cycle
 WH=cycle([1,4,7,2,5,8,3,6]); RI=cycle([1,3,5,2,4,6]); SH=cycle([2,5,1,4,6,3]); SM=cycle([3,6,1,4,2,5]); SW=cycle(range(1,13)); SD=cycle([1,3,2,4]); SU=cycle([1,2,3])
 # cold: two layers of designed wind + a slow, felt heartbeat under the barefoot shots
-add(X+'wind_1.wav',0,0.55,dur=M['arrival'],extra='afade=t=in:d=2.5,afade=t=out:st=%.2f:d=3'%(M['arrival']-3))
-add(X+'heart_1.wav',M['cold'],0.22,dur=M['arrival']-M['cold'],extra='afade=t=in:d=2,afade=t=out:st=%.2f:d=2.5'%(M['arrival']-M['cold']-2.5))
-add(X+'wind_2.wav',M['delivery'],0.35,dur=M['meeting']-M['delivery'],extra='afade=t=in:d=0.8,afade=t=out:st=%.2f:d=1'%(M['meeting']-M['delivery']-1))
-add(X+'air_1.wav',M['meeting'],0.10,dur=END-M['meeting'],extra='afade=t=in:d=3,afade=t=out:st=%.2f:d=3'%(END-M['meeting']-3))
+sx(X+'wind_1.wav',0,0.55,dur=M['arrival'],extra='afade=t=in:d=2.5,afade=t=out:st=%.2f:d=3'%(M['arrival']-3))
+sx(X+'heart_1.wav',M['cold'],0.22,dur=M['arrival']-M['cold'],extra='afade=t=in:d=2,afade=t=out:st=%.2f:d=2.5'%(M['arrival']-M['cold']-2.5))
+sx(X+'wind_2.wav',M['delivery'],0.35,dur=M['meeting']-M['delivery'],extra='afade=t=in:d=0.8,afade=t=out:st=%.2f:d=1'%(M['meeting']-M['delivery']-1))
+sx(X+'air_1.wav',M['meeting'],0.10,dur=END-M['meeting'],extra='afade=t=in:d=3,afade=t=out:st=%.2f:d=3'%(END-M['meeting']-3))
 for d in S:
     tin=d.get('tin',{}); t=d['start']; ty=tin.get('type')
     if d['clip']=='ENDCARD':     # outro: riser into the light, low hit as the ring closes, shimmer as the seal glows
-        add(X+'riser_%d.wav'%next(RI),t-1.9,0.30); add(X+'subhit_%d.wav'%next(SH),t+1.35,0.42); add(X+'shimmer_%d.wav'%next(SM),t+1.9,0.20)
+        sx(X+'riser_%d.wav'%next(RI),t-1.9,0.30); sx(X+'subhit_%d.wav'%next(SH),t+1.35,0.42); sx(X+'shimmer_%d.wav'%next(SM),t+1.9,0.20)
         continue
     if ty=='leak':
-        add(X+'riser_%d.wav'%next(RI),t-1.55,0.14); add(X+'shimmer_%d.wav'%next(SM),t-0.1,0.10)
+        sx(X+'riser_%d.wav'%next(RI),t-1.55,0.14); sx(X+'shimmer_%d.wav'%next(SM),t-0.1,0.10)
     elif ty=='zoom':
-        add(X+'suck_%d.wav'%next(SU),t-0.75,0.26)
+        sx(X+'suck_%d.wav'%next(SU),t-0.75,0.26)
     elif ty=='dissolve':
-        add(X+'whoosh_%d.wav'%next(WH),t-0.55,0.08)
+        sx(X+'whoosh_%d.wav'%next(WH),t-0.55,0.08)
     if d.get('ramp'):
-        add(X+'slowdown_%d.wav'%next(SD),t+d['dur']*0.25,0.18); add(X+'subhit_%d.wav'%next(SH),t+d['dur']*0.42,0.16)
+        sx(X+'slowdown_%d.wav'%next(SD),t+d['dur']*0.25,0.18); sx(X+'subhit_%d.wav'%next(SH),t+d['dur']*0.42,0.16)
     if d.get('tl') and d['tl']>=2:
-        add(X+'whoosh_%d.wav'%next(WH),t+0.1,0.10)
+        sx(X+'whoosh_%d.wav'%next(WH),t+0.1,0.10)
 for t in [M['hangers']+0.6*i for i in range(0,6)]:
-    add(X+'swish_%d.wav'%next(SW),t-0.04,0.16)
+    sx(X+'swish_%d.wav'%next(SW),t-0.04,0.16)
 for k in ('arrival','interview','meeting'):      # chapter weight, felt more than heard
-    add(X+'subhit_%d.wav'%next(SH),M[k]-0.05,0.18)
+    sx(X+'subhit_%d.wav'%next(SH),M[k]-0.05,0.18)
 n=len(labels)
 fc=';'.join(fl)+';'+''.join(labels)+f'amix=inputs={n}:normalize=0:dropout_transition=0,atrim=0:{TOT},alimiter=limit=0.95[m]'
 os.makedirs(os.path.dirname(OUT),exist_ok=True)
