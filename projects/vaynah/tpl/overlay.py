@@ -106,8 +106,12 @@ def star(f,t,qe,cx,cy,R,op,spd):
         x0,x1,y0,y1=int(cx-R-4),int(cx+R+4),int(cy-R-4),int(cy+R+4)
         m=np.zeros((y1-y0,x1-x0),np.float32); cv2.polylines(m,[np.int32(np.array(pts)-[x0,y0])],True,1.0,max(1,int(2*s)),cv2.LINE_AA)
         f[y0:y1,x0:x1]=f[y0:y1,x0:x1]*(1-m[...,None]*op*qe)+EMER*m[...,None]*op*qe
-ORN=[(0.10,0.055,30,8),(0.24,0.032,13,-14),(0.05,0.30,17,11),(0.055,0.47,11,-16),(0.06,0.62,15,9),
-     (0.13,0.905,46,6),(0.31,0.958,15,-12),(0.70,0.962,13,13),(0.87,0.915,30,-8),(0.95,0.36,17,-10),(0.945,0.52,11,15),(0.94,0.66,15,-9),(0.86,0.19,24,10)]
+ORN=[(0.10,0.055,30,8),(0.05,0.34,15,11),(0.06,0.60,13,-9),(0.13,0.905,44,6),
+     (0.87,0.915,28,-8),(0.95,0.42,15,-10),(0.86,0.19,22,10)]
+# soft green light hugging the frame edges (breathes slowly)
+_d=np.minimum(np.minimum(xx,W-1-xx),np.minimum(yy,H-1-yy))
+EDGE=(np.exp(-_d/(34*s))*0.85+np.exp(-_d/(110*s))*0.15)[...,None].astype(np.float32)
+EDGECOL=(GREEN*0.45+EMER*0.55)
 def orn(f,cx,cy,R,deg):
     # rub el hizb style ornament: two interlaced squares + inner ring, translucent green fill + crisp light outline
     if R<2: return
@@ -135,6 +139,8 @@ while True:
     t=T0+n/FPS; n+=1
     f=np.frombuffer(buf,np.uint8).reshape(H,W,3).astype(np.float32)
     te0=t-T0; qf=eout(te0/1.1)
+    ea=EDGE*qf*(0.34+0.06*math.sin(t*0.9))
+    f[:]=f*(1-ea)+EDGECOL*ea
     brackets(f,t,qf)
     for i,(px,py,R,spd) in enumerate(ORN):
         qi=back((te0-0.15*i)/0.7,1.6)
