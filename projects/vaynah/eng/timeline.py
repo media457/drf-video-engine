@@ -21,12 +21,9 @@ Zs=dict(type='zoom',dur=0.4)
 
 # ---------- 1. THE SEA, THE WIND (cold open) ----------
 mark('open')
-add(3.4, clip='N27',a=0.4,b=3.8,look='cold',z=[(0,1.22),(1,1.06)],yaw=[(0,3),(1,0)],fade_in=1.0,label='tents by the sea, wind (pull back)')
-add(3.0, clip='N32',a=0.4,b=3.4,look='cold',z=[(0,1.10),(1,1.22)],roll=[(0,-1.5),(1,1)],tin=B,label='torn tent flaps in the wind')
-add(4.0, clip='IMG_9838',a=0.0,b=4.0,look='cold',z=[(0,1.14),(1,1.06)],pitch=[(0,3),(1,0)],tin=D,label='alley open')
-add(3.6, clip='N02',a=0.3,b=4.3,look='cold',z=[(0,1.06),(1,1.14)],yaw=[(0,-2),(1,1.5)],tin=B,label='kids walk away down the alley')
+add(5.6, clip='IMG_9838',a=0.0,b=5.6,look='cold',z=[(0,1.12),(1,1.04)],fade_in=1.0,label='alley open')
 mark('run')
-add(3.8, clip='IMG_9838',a=15.4,b=19.3,look='cold',z=[(0,1.06),(0.8,1.14),(1,1.30)],fade_out=0.35,label='girl runs to lens')
+add(3.9, clip='IMG_9838',a=15.4,b=19.3,look='cold',z=[(0,1.06),(1,1.16)],fade_out=0.35,label='girl runs to lens')
 # ---------- 2. THE COLD ----------
 mark('cold')
 add(2.6, clip='IMG_0260',a=0.0,b=1.65,look='cold',z=[(0,1.10),(1,1.22)],fy=[(0,0.5),(1,0.56)],fade_in=0.4,label='before boy')
@@ -34,7 +31,7 @@ add(3.2, clip='N17',a=0.0,b=3.2,look='cold',z=[(0,1.02),(1,1.28)],fy=[(0,0.55),(
 add(2.4, clip='IMG_9976',a=1.1,b=2.45,look='cold',z=[(0,1.06),(1,1.30)],fy=[(0,0.45),(1,0.66)],tin=B,label='barefoot girl tilt to feet')
 add(2.6, clip='IMG_0275',a=0.0,b=2.8,look='cold',z=[(0,1.35),(1,1.42)],fy=[(0,0.74),(1,0.72)],fx=[(0,0.45),(1,0.48)],label='sandals close')
 add(2.6, clip='IMG_9997',a=36.0,b=38.8,look='cold',z=[(0,1.30),(1,1.36)],fy=[(0,0.74),(1,0.74)],label='barefoot boy feet')
-add(3.4, clip='N25',a=0.5,b=4.0,look='cold',z=[(0,1.04),(1,1.18)],fy=[(0,0.45),(1,0.36)],tin=D,label='boy in brown coat on the beach')
+add(3.6, clip='N25',a=0.2,b=3.8,look='cold',z=[(0,1.55),(1,1.80)],fy=[(0,0.27),(1,0.25)],fx=[(0,0.48),(1,0.48)],label='boy in brown coat, face (mouth closed)')
 add(3.8, clip='IMG_0254',a=0.5,b=4.3,look='cold',z=[(0,1.06),(1,1.14)],tin=D,fade_out=0.3,label='volunteer opens kit for boy')
 # ---------- 3a. ARRIVAL ----------
 mark('arrival')
@@ -43,7 +40,6 @@ add(2.6, clip='IMG_9316',a=1.0,b=3.6,look='mid',z=[(0,1.06),(1,1.12)],tin=W,labe
 add(2.2, clip='IMG_9318',a=0.8,b=3.0,look='mid',z=[(0,1.06),(1,1.10)],label='yellow sack')
 add(2.2, clip='IMG_9349',a=0.1,b=2.3,look='mid',z=[(0,1.04),(1,1.10)],label='sack on shoulder')
 add(1.8, clip='IMG_9364',a=1.1,b=2.9,look='mid',z=[(0,1.06),(1,1.10)],label='carton down')
-add(2.0, clip='IMG_9366',a=2.8,b=4.4,look='mid',z=[(0,1.06),(1,1.12)],label='carton down 2')
 add(3.2, clip='IMG_9347',a=0.6,b=3.8,look='mid',z=[(0,1.06),(1,1.12)],yaw=[(0,-2),(1,2)],label='sorting')
 # ---------- 3b. PIECE BY PIECE ----------
 mark('pieces')
@@ -56,9 +52,6 @@ add(0.6, clip='IMG_9429',a=0.6,b=1.2,look='mid',z=[(0,1.08),(1,1.14)],tin=WL,lab
 add(0.6, clip='IMG_9431',a=0.5,b=1.1,look='mid',z=[(0,1.08),(1,1.14)],tin=W,label='mint')
 add(0.8, clip='IMG_9432',a=0.6,b=1.4,look='mid',z=[(0,1.08),(1,1.14)],tin=WL,label='beige')
 mark('stopmo')
-add(3.6, clip='IMG_9509',a=0.6,b=7.2,step=10,look='mid',z=[(0,1.05),(1,1.10)],tin=Z,label='STOP-MOTION green kit')
-add(3.0, clip='IMG_9505',a=1.8,b=10.5,step=10,look='mid',z=[(0,1.05),(1,1.10)],label='STOP-MOTION brown kit')
-add(3.0, clip='IMG_9516',a=2.0,b=10.2,step=10,look='mid',z=[(0,1.05),(1,1.10)],label='STOP-MOTION red kit')
 add(3.0, clip='IMG_9512',a=0.1,b=3.1,look='mid',z=[(0,1.04),(1,1.22)],roll=[(0,-2),(1,1.5)],label='finished kit push')
 add(2.2, clip='IMG_9372',a=0.4,b=2.6,look='mid',z=[(0,1.06),(1,1.14)],yaw=[(0,-3),(1,2)],tin=B,label='shoe macro')
 add(5.2, clip='IMG_9412',a=0.0,b=15.5,tl=2.98,stab=True,look='mid',z=[(0,1.08),(1,1.12)],label='HYPERLAPSE clothesline')
@@ -66,7 +59,7 @@ add(3.0, clip='IMG_9444',a=0.5,b=6.5,tl=2.0,stab=True,look='mid',z=[(0,1.06),(1,
 # ---------- 3c. LAYING OUT ----------
 mark('laying')
 add(3.0, clip='IMG_9453',a=2.0,b=5.4,look='mid',z=[(0,1.04),(1,1.12)],label='worker lays blue kits')
-add(4.0, clip='IMG_9488',a=0.8,b=4.8,look='mid',ramp=[(0,0),(0.3,0.42),(0.8,0.70),(1,1)],z=[(0,1.04),(1,1.12)],label='4 workers bend (ramp)')
+add(3.6, clip='IMG_9488',a=1.6,b=5.2,look='mid',z=[(0,1.04),(1,1.12)],label='4 workers bend (ramp)')
 add(3.0, clip='IMG_9463',a=0.4,b=4.4,look='mid',z=[(0,1.06),(1,1.12)],tin=W,label='laying pink kits')
 add(3.2, clip='IMG_9456',a=0.2,b=6.5,tl=1.97,stab=True,look='mid',z=[(0,1.06),(1,1.12)],label='TL walk across rows')
 add(4.0, clip='IMG_9475',a=0.8,b=9.8,tl=2.25,stab=True,look='mid',z=[(0,1.04),(1,1.10)],label='TL around banner')
@@ -100,19 +93,15 @@ add(4.0, clip='N06',a=4.6,b=7.0,look='warm',z=[(0,1.04),(1,1.12)],tin=B,label='S
 thanks('T4',tin=W)
 mark('vo6')
 add(4.0, clip='N11',a=25.0,b=33.0,look='warm',ramp=[(0,0),(0.35,0.62),(1,1)],z=[(0,1.04),(1,1.14)],tin=B,label='shoes tied -> stands up proud (ramp)')
-add(5.0, clip='IMG_0275',a=3.0,b=36.0,tl=6.6,stab=True,look='warm',z=[(0,1.06),(1,1.12)],label='TL new shoes -> stands')
 add(3.5, clip='N07',a=19.0,b=26.0,look='warm',z=[(0,1.04),(1,1.12)],tin=W,label='red vest girl ready, waves')
 add(3.6, clip='IMG_0280',a=6.0,b=10.0,look='warm',z=[(0,1.04),(1,1.14)],label='hood girl smiles')
-add(5.0, clip='IMG_9997',a=0.0,b=48.0,tl=9.6,stab=True,look='warm',z=[(0,1.06),(1,1.10)],tin=W,label='TL dressed grey set')
 add(4.4, clip='IMG_9936',a=29.0,b=35.0,look='warm',z=[(0,1.04),(1,1.16)],label='ICON big smile')
-add(5.0, clip='IMG_0302',a=10.0,b=17.0,look='warm',z=[(0,1.04),(1,1.24)],label='white hoodie proud')
+add(3.8, clip='IMG_0302',a=12.6,b=16.4,look='warm',z=[(0,1.04),(1,1.12)],label='white hoodie, thumbs up, shy smile')
 thanks('T8',tin=B)
 # ---------- 7. BEFORE / AFTER ----------
 mark('beforeafter')
-add(2.2, clip='IMG_0260',a=0.0,b=1.65,look='cold',z=[(0,1.14),(1,1.18)],fx=[(0,0.42)],tin=B,label='BEFORE boy')
 mark('after1')
 add(3.2, clip='IMG_0267',a=6.4,b=10.0,look='warm',z=[(0,1.14),(1,1.20)],tin=Zs,label='AFTER boy')
-add(2.0, clip='IMG_9976',a=1.1,b=2.4,look='cold',z=[(0,1.10),(1,1.14)],label='BEFORE girl')
 mark('after2')
 add(3.4, clip='IMG_9989',a=0.6,b=4.8,look='warm',z=[(0,1.10),(1,1.18)],tin=Zs,label='AFTER girl thumbs')
 add(3.0, clip='N04',a=0.8,b=5.2,look='warm',z=[(0,1.04),(1,1.12)],tin=W,label='thumbs up, new hoodie')
@@ -126,11 +115,19 @@ thanks('T9',tin=B)
 mark('thanksmontage')
 thanks('T1',tin=W); thanks('T3',tin=WL); thanks('T7',tin=W)
 mark('close')
-add(4.2, clip='N31',a=3.0,b=8.0,look='warm',z=[(0,1.04),(1,1.12)],tin=B,label='small girl runs to lens, waves')
 mark('vo8')
-add(3.4, clip='N24',a=0.0,b=4.0,look='warm',z=[(0,1.10),(1,1.02)],tin=D,label='boy in brown coat, beach (pull back)')
-add(4.6, clip='N26',a=0.0,b=4.6,look='warm',z=[(0,1.04),(1,1.12)],tin=D,label='Vaynah poster facing the sea')
-add(5.5, clip='IMG_9442',a=12.0,b=19.9,look='warm',z=[(0,1.04),(1,1.12)],tin=B,fade_out=1.2,label='CLOSE: clothes -> Vaynah banner')
+add(6.9, clip='N31',a=2.0,b=8.9,look='warm',z=[(0,1.02),(1,1.12)],fade_out=1.0,label='CLOSE: small girl runs to lens, waves')
+# calm pass (v3, client): no whips, no yaw/roll/pitch wobble; soft dissolves; zoom-through only where a chapter opens;
+# thanks shots always open on a clean cut so the child's word is never under a transition
+CHAPTER_STARTS={M[k] for k in ('arrival','pieces','delivery','meeting','beforeafter')}
+for d in S:
+    for k in ('yaw','roll','pitch'): d.pop(k,None)
+    t=d.get('tin')
+    if not t: continue
+    if d['label'].startswith('THANKS'): d.pop('tin'); continue
+    if t['type']=='zoom' and d['start'] not in CHAPTER_STARTS: d['tin']=dict(type='dissolve',dur=0.4)
+    elif t['type']=='whip': d.pop('tin')
+    elif t['type']=='blur': d['tin']=dict(type='dissolve',dur=0.4)
 END=round(_c[0],3)
 # VO line -> video time
 VO_AT={1:M['open']+3.2, 2:M['cold']+0.6, 3:M['arrival']+7.2, 4:M['stopmo']+0.2, 5:M['laying']+1.0,
