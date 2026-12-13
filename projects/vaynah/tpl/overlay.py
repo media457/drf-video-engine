@@ -95,7 +95,7 @@ def brackets(f,t,qe):
             q=eio(q); (x0,y0),(x1,y1),(x2,y2)=p
             if q<0.5: x=x0+(x1-x0)*q*2; y=y0+(y1-y0)*q*2
             else: x=x1+(x2-x1)*(q-0.5)*2; y=y1+(y2-y1)*(q-0.5)*2
-            glow_dot(f,x,y,2.2*s,WHITE,0.55*qe); glow_dot(f,x,y,9*s,EMER,0.35*qe)
+            pass
 def star(f,t,qe,cx,cy,R,op,spd):
     for k,rr_ in ((0,1.0),(1,0.62)):
         a0=math.radians(t*spd*(1 if k==0 else -1.4))
@@ -106,6 +106,23 @@ def star(f,t,qe,cx,cy,R,op,spd):
         x0,x1,y0,y1=int(cx-R-4),int(cx+R+4),int(cy-R-4),int(cy+R+4)
         m=np.zeros((y1-y0,x1-x0),np.float32); cv2.polylines(m,[np.int32(np.array(pts)-[x0,y0])],True,1.0,max(1,int(2*s)),cv2.LINE_AA)
         f[y0:y1,x0:x1]=f[y0:y1,x0:x1]*(1-m[...,None]*op*qe)+EMER*m[...,None]*op*qe
+ORN=[(0.10,0.055,30,8),(0.24,0.032,13,-14),(0.05,0.30,17,11),(0.055,0.47,11,-16),(0.06,0.62,15,9),
+     (0.13,0.905,46,6),(0.31,0.958,15,-12),(0.70,0.962,13,13),(0.87,0.915,30,-8),(0.95,0.36,17,-10),(0.945,0.52,11,15),(0.94,0.66,15,-9),(0.86,0.19,24,10)]
+def orn(f,cx,cy,R,deg):
+    # rub el hizb style ornament: two interlaced squares + inner ring, translucent green fill + crisp light outline
+    if R<2: return
+    x0,x1,y0,y1=int(cx-R-4),int(cx+R+5),int(cy-R-4),int(cy+R+5)
+    if x0<0 or y0<0 or x1>W or y1>H: return
+    m_fill=np.zeros((y1-y0,x1-x0),np.float32); m_line=np.zeros_like(m_fill)
+    for k in (0,45):
+        a0=math.radians(deg+k); pts=np.array([(cx-x0+R*0.92*math.cos(a0+j*math.pi/2),cy-y0+R*0.92*math.sin(a0+j*math.pi/2)) for j in range(4)])
+        cv2.fillPoly(m_fill,[np.int32(pts*4)],1.0,cv2.LINE_AA,shift=2)
+        cv2.polylines(m_line,[np.int32(pts*4)],True,1.0,max(1,int(1.6*s)),cv2.LINE_AA,shift=2)
+    cv2.circle(m_line,(int((cx-x0)*4),int((cy-y0)*4)),int(R*0.42*4),1.0,max(1,int(1.4*s)),cv2.LINE_AA,shift=2)
+    cv2.circle(m_fill,(int((cx-x0)*4),int((cy-y0)*4)),int(R*0.16*4),0.0,-1,cv2.LINE_AA,shift=2)
+    reg=f[y0:y1,x0:x1]
+    reg[:]=reg*(1-m_fill[...,None]*0.42)+GREEN*m_fill[...,None]*0.42
+    reg[:]=reg*(1-m_line[...,None]*0.80)+KEYG*m_line[...,None]*0.80
 # ---------- render ----------
 dec=subprocess.Popen(['ffmpeg','-v','error','-ss',str(0),'-i',IN,'-t',str(T1-T0),'-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-',
@@ -118,8 +135,10 @@ while True:
     t=T0+n/FPS; n+=1
     f=np.frombuffer(buf,np.uint8).reshape(H,W,3).astype(np.float32)
     te0=t-T0; qf=eout(te0/1.1)
-    ribbons(f,t,qf); brackets(f,t,qf)
-    star(f,t,qf,0.12*W,0.905*H,46*s,0.45,9); star(f,t,qf,0.88*W,0.20*H,26*s,0.35,-12)
+    brackets(f,t,qf)
+    for i,(px,py,R,spd) in enumerate(ORN):
+        qi=back((te0-0.15*i)/0.7,1.6)
+        if qi>0: orn(f,px*W,py*H,1.8*R*s*qi*(1+0.04*math.sin(t*1.2+i)),t*spd+i*20)
     # captions
     act=[L for L in lines if L['t0']-0.5<t<L['t1']+0.75]
     if act: f*=1-scrim*max(cl((t-act[0]['t0']+0.5)/0.4)*cl((act[0]['t1']+0.7-t)/0.5) for _ in [0])
