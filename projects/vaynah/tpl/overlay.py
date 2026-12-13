@@ -64,6 +64,48 @@ def blit(f,a,x,y,col,op):
     if x0>=x1 or y0>=y1: return
     A=a[y0-y:y1-y,x0-x:x1-x][...,None]*op
     f[y0:y1,x0:x1]=f[y0:y1,x0:x1]*(1-A)+col*A
+
+# ---------- green frame shapes (low opacity) ----------
+def poly_mask(pts,thick):
+    m=np.zeros((H,W),np.float32); cv2.polylines(m,[np.int32(pts)],True,1.0,max(1,int(thick)),cv2.LINE_AA); return m
+TOPR=(0,int(0.16*H)); BOTR=(int(0.84*H),H)
+def ribbons(f,t,qe):
+    for (y0,y1),side in ((TOPR,0),(BOTR,1)):
+        X=xx[y0:y1]; Y=yy[y0:y1]
+        fade=np.clip(1-(X/W if side==0 else 1-X/W)/0.75,0,1)**1.4
+        acc=np.zeros_like(X)
+        for k,(base,amp,fr,sp,wd,op) in enumerate(((0.055,0.018,2.2,0.7,0.010,1.0),(0.075,0.026,1.6,-0.5,0.020,0.55),(0.040,0.012,3.1,1.1,0.004,0.9))):
+            yc=(base if side==0 else 1-base)*H+amp*H*np.sin(X/W*fr*math.pi+t*sp+k)
+            acc+=np.exp(-((Y-yc)/(wd*H))**2)*op
+        a=np.clip(acc,0,1.4)*fade*qe*0.34
+        col=GREEN[None,None,:]*(1-X[...,None]/W)+EMER[None,None,:]*(X[...,None]/W)
+        f[y0:y1]=f[y0:y1]*(1-a[...,None])+col*a[...,None]
+def brackets(f,t,qe):
+    ins=30*s; L0=78*s*(1+0.08*math.sin(t*1.3)); th=3*s
+    m=np.zeros((H,W),np.float32); paths=[]
+    for cx,cy,dx,dy in ((ins,ins,1,1),(W-ins,ins,-1,1),(ins,H-ins,1,-1),(W-ins,H-ins,-1,-1)):
+        L=L0*qe
+        p=[(cx+dx*L,cy),(cx,cy),(cx,cy+dy*L)]; paths.append(p)
+        cv2.polylines(m,[np.int32(p)],False,1.0,max(1,int(th)),cv2.LINE_AA)
+    f[:]=f*(1-m[...,None]*0.62)+EMER*m[...,None]*0.62
+    # a spark runs along each bracket every 4 s, corners offset in time
+    for i,p in enumerate(paths):
+        q=((t+i*1.0)%4.0)/1.2
+        if 0<q<1:
+            q=eio(q); (x0,y0),(x1,y1),(x2,y2)=p
+            if q<0.5: x=x0+(x1-x0)*q*2; y=y0+(y1-y0)*q*2
+            else: x=x1+(x2-x1)*(q-0.5)*2; y=y1+(y2-y1)*(q-0.5)*2
+            glow_dot(f,x,y,2.2*s,WHITE,0.55*qe); glow_dot(f,x,y,9*s,EMER,0.35*qe)
+def star(f,t,qe,cx,cy,R,op,spd):
+    for k,rr_ in ((0,1.0),(1,0.62)):
+        a0=math.radians(t*spd*(1 if k==0 else -1.4))
+        pts=[]
+        for j in range(16):
+            r_=R*rr_*(1 if j%2==0 else 0.72); an=a0+j*math.pi/8
+            pts.append((cx+r_*math.cos(an),cy+r_*math.sin(an)))
+        x0,x1,y0,y1=int(cx-R-4),int(cx+R+4),int(cy-R-4),int(cy+R+4)
+        m=np.zeros((y1-y0,x1-x0),np.float32); cv2.polylines(m,[np.int32(np.array(pts)-[x0,y0])],True,1.0,max(1,int(2*s)),cv2.LINE_AA)
+        f[y0:y1,x0:x1]=f[y0:y1,x0:x1]*(1-m[...,None]*op*qe)+EMER*m[...,None]*op*qe
 # ---------- render ----------
 dec=subprocess.Popen(['ffmpeg','-v','error','-ss',str(0),'-i',IN,'-t',str(T1-T0),'-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-',
@@ -75,6 +117,9 @@ while True:
     if len(buf)<W*H*3: break
     t=T0+n/FPS; n+=1
     f=np.frombuffer(buf,np.uint8).reshape(H,W,3).astype(np.float32)
+    te0=t-T0; qf=eout(te0/1.1)
+    ribbons(f,t,qf); brackets(f,t,qf)
+    star(f,t,qf,0.12*W,0.905*H,46*s,0.45,9); star(f,t,qf,0.88*W,0.20*H,26*s,0.35,-12)
     # captions
     act=[L for L in lines if L['t0']-0.5<t<L['t1']+0.75]
     if act: f*=1-scrim*max(cl((t-act[0]['t0']+0.5)/0.4)*cl((act[0]['t1']+0.7-t)/0.5) for _ in [0])
