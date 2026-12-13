@@ -1,0 +1,96 @@
+# Vaynah Norway v1 timeline (video seconds). NO VO = Alistair (ElevenLabs), vo1..vo8.wav
+# VO placement: line -> video time
+VO_AT={1:3.2,2:17.4,3:39.6,4:58.6,5:80.2,6:166.0,7:204.2,8:270.6}
+# live audio from clips: (clip, src_a, src_b, video_at, gain_db)
+LIVE=[]
+INTERVIEW_AT=113.6
+END=None
+S=[]
+def add(start,end,**d):
+    d['start']=start; d['dur']=round(end-start,3); S.append(d)
+    if 'live' in d: LIVE.append((d['clip'],d['a'],d['b'],start,d['live']))
+W=dict(type='whip',dur=0.36); WL=dict(type='whip',dur=0.36,dir=-1)
+Z=dict(type='zoom',dur=0.5); B=dict(type='blur',dur=0.6); D=dict(type='dissolve',dur=0.5)
+# ---------- 1. THE ROAD (cold) ----------
+add(0.0,6.6,   clip='IMG_9838',a=0.0,b=6.6,look='cold',z=[(0,1.16),(1,1.06)],pitch=[(0,3),(1,0)],fade_in=1.2,label='alley open')
+add(6.6,10.4,  clip='IMG_9838',a=9.4,b=13.2,look='cold',z=[(0,1.06),(1,1.13)],yaw=[(0,-2.5),(1,1.5)],tin=B,label='alley kids')
+add(10.4,14.2, clip='IMG_9838',a=15.4,b=19.6,look='cold',z=[(0,1.06),(0.8,1.14),(1,1.30)],label='girl runs to lens',fade_out=0.35)
+# ---------- 2. THE COLD ----------
+add(14.6,17.4, clip='IMG_0260',a=0.0,b=1.9,look='cold',z=[(0,1.10),(1,1.22)],fy=[(0,0.5),(1,0.56)],fade_in=0.5,label='before boy (0.68x)')
+add(17.4,20.2, clip='IMG_9976',a=0.0,b=2.45,look='cold',z=[(0,1.06),(1,1.30)],fy=[(0,0.45),(1,0.66)],tin=B,label='barefoot girl tilt to feet')
+add(20.2,23.0, clip='IMG_0275',a=0.0,b=2.8,look='cold',z=[(0,1.35),(1,1.42)],fy=[(0,0.74),(1,0.72)],fx=[(0,0.45),(1,0.48)],label='sandals close')
+add(23.0,25.8, clip='IMG_9997',a=36.0,b=38.8,look='cold',z=[(0,1.30),(1,1.36)],fy=[(0,0.74),(1,0.74)],label='barefoot boy feet')
+add(25.8,28.6, clip='IMG_0081',a=0.0,b=2.2,look='cold',z=[(0,1.10),(1,1.20)],yaw=[(0,2.5),(1,-1)],label='small boy waits (0.79x)')
+add(28.6,32.4, clip='IMG_0254',a=0.5,b=4.3,look='cold',z=[(0,1.06),(1,1.14)],tin=D,label='volunteer opens kit for boy',fade_out=0.3)
+# ---------- 3a. ARRIVAL ----------
+add(32.4,36.8, clip='IMG_9330',a=1.4,b=8.2,look='mid',ramp=[(0,0),(0.45,0.66),(1,1)],z=[(0,1.04),(1,1.10)],fade_in=0.3,label='out the door, truck stops (ramp)')
+add(36.8,39.4, clip='IMG_9316',a=1.0,b=3.6,look='mid',z=[(0,1.06),(1,1.12)],tin=W,label='unloading')
+add(39.4,41.6, clip='IMG_9318',a=0.8,b=3.0,look='mid',z=[(0,1.06),(1,1.10)],label='yellow sack')
+add(41.6,43.8, clip='IMG_9349',a=0.1,b=2.3,look='mid',z=[(0,1.04),(1,1.10)],label='sack on shoulder')
+add(43.8,45.6, clip='IMG_9364',a=1.1,b=2.9,look='mid',z=[(0,1.06),(1,1.10)],label='carton down')
+add(45.6,47.6, clip='IMG_9366',a=2.4,b=4.4,look='mid',z=[(0,1.06),(1,1.12)],label='carton down 2')
+add(47.6,50.8, clip='IMG_9347',a=0.6,b=3.8,look='mid',z=[(0,1.06),(1,1.12)],yaw=[(0,-2),(1,2)],label='sorting')
+# ---------- 3b. PIECE BY PIECE ----------
+add(50.8,54.6, clip='IMG_9411',a=0.1,b=3.9,look='mid',z=[(0,1.04),(1,1.12)],yaw=[(0,4),(1,-2)],tin=Z,label='banner -> rows')
+add(54.6,55.2, clip='IMG_9426',a=0.6,b=1.2,look='mid',z=[(0,1.08),(1,1.14)],tin=W,label='olive')
+add(55.2,55.8, clip='IMG_9427',a=0.6,b=1.2,look='mid',z=[(0,1.08),(1,1.14)],tin=WL,label='blue')
+add(55.8,56.4, clip='IMG_9428',a=0.8,b=1.4,look='mid',z=[(0,1.08),(1,1.14)],tin=W,label='black')
+add(56.4,57.0, clip='IMG_9429',a=0.6,b=1.2,look='mid',z=[(0,1.08),(1,1.14)],tin=WL,label='grey pink')
+add(57.0,57.6, clip='IMG_9431',a=0.5,b=1.1,look='mid',z=[(0,1.08),(1,1.14)],tin=W,label='mint')
+add(57.6,58.4, clip='IMG_9432',a=0.6,b=1.4,look='mid',z=[(0,1.08),(1,1.14)],tin=WL,label='beige')
+add(58.4,62.0, clip='IMG_9509',a=0.6,b=7.2,step=10,look='mid',z=[(0,1.05),(1,1.10)],tin=Z,label='STOP-MOTION green kit')
+add(62.0,65.0, clip='IMG_9505',a=1.8,b=10.5,step=10,look='mid',z=[(0,1.05),(1,1.10)],label='STOP-MOTION brown kit')
+add(65.0,68.0, clip='IMG_9516',a=2.0,b=10.2,step=10,look='mid',z=[(0,1.05),(1,1.10)],label='STOP-MOTION red kit')
+add(68.0,71.0, clip='IMG_9512',a=0.1,b=3.1,look='mid',z=[(0,1.04),(1,1.22)],roll=[(0,-2),(1,1.5)],label='finished kit push')
+add(71.0,73.2, clip='IMG_9372',a=0.4,b=2.6,look='mid',z=[(0,1.06),(1,1.14)],yaw=[(0,-3),(1,2)],tin=B,label='shoe macro')
+add(73.2,78.4, clip='IMG_9412',a=0.0,b=15.5,tl=2.98,stab=True,look='mid',z=[(0,1.08),(1,1.12)],label='HYPERLAPSE clothesline')
+add(78.4,81.4, clip='IMG_9444',a=0.5,b=6.5,tl=2.0,stab=True,look='mid',z=[(0,1.06),(1,1.12)],tin=B,label='low dolly rows')
+# ---------- 3c. LAYING OUT ----------
+add(81.4,84.4, clip='IMG_9453',a=2.0,b=5.4,look='mid',z=[(0,1.04),(1,1.12)],label='worker lays blue kits')
+add(84.4,88.4, clip='IMG_9488',a=0.8,b=4.8,look='mid',ramp=[(0,0),(0.3,0.42),(0.8,0.70),(1,1)],z=[(0,1.04),(1,1.12)],label='4 workers bend (ramp)')
+add(88.4,91.4, clip='IMG_9463',a=0.4,b=4.4,look='mid',z=[(0,1.06),(1,1.12)],tin=W,label='laying pink kits')
+add(91.4,94.6, clip='IMG_9456',a=0.2,b=6.5,tl=1.97,stab=True,look='mid',z=[(0,1.06),(1,1.12)],label='TL walk across rows')
+add(94.6,98.6, clip='IMG_9475',a=0.8,b=9.8,tl=2.25,stab=True,look='mid',z=[(0,1.04),(1,1.10)],label='TL around banner')
+add(98.6,101.6,clip='IMG_9495',a=0.5,b=10.6,tl=3.37,stab=True,look=('mid','warm'),z=[(0,1.04),(1,1.10)],label='HYPERLAPSE floor + banner')
+add(101.6,106.6,clip='IMG_9559',a=0.0,b=4.3,look=('mid','warm'),z=[(0,1.06),(1,1.16)],tin=Z,label='banner reveal floor (slow)')
+add(106.6,109.6,clip='IMG_9562',a=0.0,b=6.6,tl=2.2,stab=True,look='warm',z=[(0,1.04),(1,1.10)],label='low wide rows')
+add(109.6,113.6,clip='IMG_0283',a=0.0,b=4.0,look='warm',z=[(0,1.04),(1,1.10)],live=0,tin=B,label='THANKS 1')
+# ---------- 4. INTERVIEW (113.6 .. 148.2) ----------
+add(113.6,124.2,clip='INTERVIEW',a=0.0,b=10.6,look='mid',z=[(0,1.0),(1,1.06)],tin=B,label='interview A')
+add(124.2,128.2,clip='IMG_9893',a=0.0,b=4.0,look='mid',z=[(0,1.06),(1,1.14)],label='cutaway: she dresses boy')
+add(128.2,135.2,clip='INTERVIEW',a=14.6,b=21.6,look='mid',z=[(0,1.06),(1,1.10)],label='interview B')
+add(135.2,138.5,clip='IMG_9894',a=0.0,b=3.3,look='mid',z=[(0,1.06),(1,1.14)],label='cutaway: she ties shoe')
+add(138.5,148.2,clip='INTERVIEW',a=24.9,b=34.567,look='mid',z=[(0,1.06),(1,1.12)],label='interview C')
+# ---------- 5. THE MEETING (warm) ----------
+add(148.2,150.6,clip='IMG_0066',a=0.0,b=2.4,look='warm',z=[(0,1.04),(1,1.10)],tin=B,label='receives + hugs')
+add(150.6,153.8,clip='IMG_0078',a=0.2,b=2.8,look='warm',ramp=[(0,0),(0.5,0.38),(1,1)],z=[(0,1.04),(1,1.12)],label='LAUGH (ramp)')
+add(153.8,157.2,clip='IMG_0081',a=2.0,b=5.4,look='warm',z=[(0,1.04),(1,1.10)],label='small boy receives')
+add(157.2,160.8,clip='IMG_0068',a=0.0,b=3.6,look='warm',z=[(0,1.06),(1,1.14)],label='shy girl with bag')
+add(160.8,166.0,clip='IMG_0076',a=0.0,b=5.2,look='warm',z=[(0,1.04),(1,1.10)],live=0,label='THANKS 2 (night)')
+add(166.0,171.0,clip='IMG_0275',a=3.0,b=36.0,tl=6.6,stab=True,look='warm',z=[(0,1.06),(1,1.12)],tin=B,label='TL new shoes -> stands')
+add(171.0,174.4,clip='IMG_0294',a=0.2,b=3.6,look='warm',z=[(0,1.06),(1,1.12)],label='girl beige top on')
+add(174.4,178.4,clip='IMG_0280',a=6.0,b=10.0,look='warm',z=[(0,1.04),(1,1.14)],label='hood girl smiles')
+add(178.4,183.4,clip='IMG_9997',a=0.0,b=48.0,tl=9.6,stab=True,look='warm',z=[(0,1.06),(1,1.10)],tin=W,label='TL dressed grey set')
+add(183.4,187.6,clip='IMG_9999',a=10.0,b=15.0,look='warm',z=[(0,1.04),(1,1.14)],label='stands + smiles')
+add(187.6,192.6,clip='IMG_9936',a=29.0,b=35.0,look='warm',z=[(0,1.04),(1,1.16)],label='ICON big smile')
+add(192.6,196.6,clip='IMG_0300',a=0.4,b=4.4,look='warm',z=[(0,1.06),(1,1.12)],label='hood adjust, looks at lens')
+add(196.6,203.6,clip='IMG_0302',a=10.0,b=17.0,look='warm',z=[(0,1.04),(1,1.24)],fade_out=0.0,label='white hoodie proud')
+# ---------- 6. BEFORE / AFTER ----------
+add(203.6,206.0,clip='IMG_0260',a=0.0,b=1.9,look='cold',z=[(0,1.14),(1,1.18)],fx=[(0,0.42)],tin=B,label='BEFORE boy')
+add(206.0,209.6,clip='IMG_0267',a=6.4,b=10.0,look='warm',z=[(0,1.14),(1,1.20)],tin=dict(type='zoom',dur=0.4),label='AFTER boy')
+add(209.6,211.8,clip='IMG_9976',a=0.2,b=2.4,look='cold',z=[(0,1.10),(1,1.14)],label='BEFORE girl')
+add(211.8,216.0,clip='IMG_9989',a=0.6,b=4.8,look='warm',z=[(0,1.10),(1,1.18)],tin=dict(type='zoom',dur=0.4),label='AFTER girl thumbs')
+add(216.0,219.2,clip='IMG_0259',a=4.0,b=11.0,look='warm',z=[(0,1.04),(1,1.08)],tin=W,label='turns around (2.2x)')
+add(219.2,222.4,clip='IMG_0278',a=6.0,b=13.0,look='warm',z=[(0,1.04),(1,1.08)],tin=WL,label='turns + proud (2.2x)')
+add(222.4,225.0,clip='IMG_0299',a=0.4,b=3.0,look='warm',z=[(0,1.06),(1,1.12)],tin=W,label='striped girl')
+add(225.0,227.6,clip='IMG_0301',a=1.4,b=4.0,look='warm',z=[(0,1.06),(1,1.12)],tin=WL,label='thumbs up S')
+add(227.6,230.2,clip='IMG_0270',a=0.3,b=2.9,look='warm',z=[(0,1.06),(1,1.12)],tin=W,label='arms crossed')
+add(230.2,235.4,clip='IMG_0065',a=1.5,b=6.7,look='warm',z=[(0,1.04),(1,1.10)],live=0,tin=B,label='THANKS 3 Paris')
+# ---------- 7. THANK YOU VAYNAH ----------
+add(235.4,244.0,clip='IMG_9712',a=0.0,b=8.6,look='warm',z=[(0,1.04),(1,1.12)],live=0,tin=B,label='THANKS pink')
+add(244.0,249.6,clip='IMG_0004',a=0.0,b=5.6,look='warm',z=[(0,1.04),(1,1.12)],live=0,label='THANKS blue')
+add(249.6,254.0,clip='IMG_9711',a=0.2,b=4.6,look='warm',z=[(0,1.04),(1,1.12)],live=0,label='THANKS beige')
+add(254.0,263.0,clip='IMG_9994',a=0.0,b=9.0,look='warm',z=[(0,1.04),(0.7,1.10),(1,1.22)],live=0,label='THANKS walks to lens')
+add(263.0,269.7,clip='IMG_9563',a=4.0,b=10.7,look='warm',z=[(0,1.04),(1,1.12)],tin=B,label='CLOSE: ground glide through kits')
+add(269.7,277.6,clip='IMG_9442',a=12.0,b=19.9,look='warm',z=[(0,1.04),(1,1.12)],tin=B,fade_out=1.2,label='CLOSE: clothes -> Vaynah banner (VO8)')
+END=S[-1]['start']+S[-1]['dur']
