@@ -6,6 +6,7 @@ for x in sorted(glob.glob(ROOT+'/**/*.*',recursive=True)): FILES.setdefault(os.p
 NEW=os.environ.get('VAY_NEW','/mnt/user-data/uploads/بركس-20261209T110546Z-1-001/drive-download-20261213T180356Z-1-001')
 for i,x in enumerate(sorted(glob.glob(NEW+'/*.mp4'))): FILES['N%02d'%(i+1)]=x
 for i in range(9): FILES['T%d'%(i+1)]='/home/user/vaynah/thx/t%d.mp4'%(i+1)
+FILES['ENDCARD']='/home/user/vaynah/endcard.mp4'
 FILES['INTERVIEW']=os.environ.get('VAY_INTERVIEW','/home/user/vaynah/interview.mp4')
 DW,DH=1080,1920
 _fc={}
@@ -49,7 +50,7 @@ def prep(key,clip,a,b,tl=1,stab=False,fps=30,retime=None,sharp=False):
 def retime_of(d):
     if d.get('tl'): return None
     if d.get('ramp'): return ('hi',)
-    sp=(d['b']-d['a'])/d['dur']
+    sp=(d['b']-d['a'])/(d['dur']-d.get('hold',0))
     return ('const',sp) if abs(sp-1)>0.02 else None
 def key_of(d):
     if d.get('key'): return d['key']

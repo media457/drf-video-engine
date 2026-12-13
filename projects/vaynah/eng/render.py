@@ -69,6 +69,7 @@ class Shot:
     def frame(s,t,i):
         d=s.d; u=cl(t/d['dur'])
         if d.get('step'): t=math.floor(t*d['step']+1e-6)/d['step']   # stop-motion: held frames
+        if d.get('hold'): t=min(t,d['dur']-d['hold']-1.0/FPS)        # freeze on the last real frame
         ramp=d.get('ramp')
         if ramp:   # 120 fps optical-flow master: position by absolute source time
             fi=cl(pchip(ramp,u))*(d['b']-d['a'])*120
@@ -96,7 +97,7 @@ class Shot:
         lk=d.get('look','mid')
         L=lerp_look(*lk,u) if isinstance(lk,(list,tuple)) else lk
         bloom=interp_keys(d.get('bloom',[(0,0)]),u)
-        fr=grade(out,L,s.corr,s.gain,i,bloom=bloom)
+        fr=out.astype(np.float32) if d.get('raw') else grade(out,L,s.corr,s.gain,i,bloom=bloom)
         if fl>0.003: fr=fr+255*fl*np.array([1.0,0.93,0.82],np.float32)
         return fr
 yy,xx=np.mgrid[0:H,0:W].astype(np.float32)

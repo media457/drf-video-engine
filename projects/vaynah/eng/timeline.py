@@ -102,7 +102,7 @@ mark('beforeafter')
 mark('after1')
 add(3.2, clip='IMG_0267',a=6.4,b=10.0,look='warm',z=[(0,1.14),(1,1.20)],tin=Zs,label='AFTER boy')
 mark('after2')
-add(4.2, clip='IMG_9989',a=0.6,b=4.8,live=-3,look='warm',z=[(0,1.10),(1,1.18)],tin=Zs,label='AFTER girl thumbs')
+add(4.2, clip='IMG_9989',a=0.6,b=4.8,mute=True,look='warm',z=[(0,1.10),(1,1.18)],tin=Zs,label='AFTER girl thumbs')
 add(3.0, clip='N04',a=0.8,b=5.2,look='warm',z=[(0,1.04),(1,1.12)],tin=W,label='thumbs up, new hoodie')
 add(2.0, clip='IMG_0259',a=7.4,b=9.4,look='warm',z=[(0,1.04),(1,1.08)],tin=WL,label='turns around')
 add(2.6, clip='IMG_0278',a=13.1,b=15.7,look='warm',z=[(0,1.04),(1,1.08)],tin=W,label='turns + proud')
@@ -113,7 +113,9 @@ mark('thanksmontage')
 thanks('T1',tin=W); thanks('T3',tin=WL); thanks('T7',tin=W)
 mark('close')
 mark('vo8')
-add(6.9, clip='N31',a=2.0,b=8.9,look='warm',z=[(0,1.02),(1,1.12)],fade_out=1.0,label='CLOSE: small girl runs to lens, waves')
+add(8.75, clip='N31',a=1.6,b=8.82,hold=1.5,look='warm',z=[(0,1.02),(0.8,1.12),(1,1.16)],label='CLOSE: small girl runs to lens, waves, says thanks; freeze')
+LIVE.append(('N31',7.55,8.82,S[-1]['start']+(7.55-1.6),0))
+add(6.5, clip='ENDCARD',a=0.0,b=6.5,raw=True,look='warm',z=[(0,1.0),(1,1.0)],tin=dict(type='leak',dur=1.0),label='END CARD: textless seal')
 # calm pass (v3, client): no whips, no yaw/roll/pitch wobble; soft dissolves; zoom-through only where a chapter opens;
 # thanks shots always open on a clean cut so the child's word is never under a transition
 CHAPTER_STARTS={M[k] for k in ('arrival','pieces','delivery','meeting','beforeafter')}
@@ -132,4 +134,4 @@ for d in S:
 END=round(_c[0],3)
 # VO line -> video time
 VO_AT={1:M['open']+3.2, 2:M['cold']+0.6, 3:M['arrival']+7.2, 4:M['stopmo']+0.2, 5:M['laying']+1.0,
-       6:M['vo6']+0.3, 7:M['beforeafter']+0.2, 8:M['vo8']+0.2}
+       6:M['vo6']+0.3, 7:M['beforeafter']+0.2, 8:M['vo8']+0.1}
