@@ -18,11 +18,13 @@ def eout(x,p=3): x=cl(x); return 1-(1-x)**p
 def eio(x): x=cl(x); return 0.5-0.5*math.cos(math.pi*x)
 IVORY=np.array([246,241,228],np.float32); WHITE=np.array([255,255,255],np.float32)
 GOLD=np.array([242,214,150],np.float32); MINT=np.array([170,240,205],np.float32)
+GREEN=np.array([12,128,64],np.float32); EMER=np.array([46,204,113],np.float32); KEYG=np.array([140,240,175],np.float32)
+def back(x,k=1.7): x=cl(x)-1; return x*x*((k+1)*x+k)+1
 # ---------- word sprites ----------
 SS=2  # supersample text then downsample for clean edges
 def font(path,size,var):
     f=ImageFont.truetype(path,int(size*SS)); f.set_variation_by_name(var); return f
-FS=56*s; F=font(FONT,FS,'SemiBold'); FK=font(KFONT,FS*1.16,'SemiBold Italic')
+FS=58*s; F=font(FONT,FS,'ExtraBold'); FK=font(KFONT,FS*1.18,'Black Italic')
 def sprite(txt,key):
     f=FK if key else F
     l,t,r,b=f.getbbox(txt); pad=int(12*SS)
@@ -44,7 +46,7 @@ for L in CAP:
     tot=sum(x['a'].shape[1]-2*pad for x in ws)+SPACE*(len(ws)-1)
     x=W/2-tot/2
     for x_ in ws:
-        x_['x']=x-pad; x_['cx']=x+(x_['a'].shape[1]-2*pad)/2; x+=x_['a'].shape[1]-2*pad+SPACE
+        x_['x']=x-pad; x_['ww']=x_['a'].shape[1]-2*pad; x_['cx']=x+x_['ww']/2; x+=x_['a'].shape[1]-2*pad+SPACE
     lines.append(dict(ws=ws,t0=L['t0'],t1=L['t1'],w=tot))
 # ---------- watermark ----------
 wm=np.array(Image.open(WM).convert('RGBA')).astype(np.float32)/255.
@@ -74,7 +76,7 @@ while True:
     t=T0+n/FPS; n+=1
     f=np.frombuffer(buf,np.uint8).reshape(H,W,3).astype(np.float32)
     # captions
-    act=[L for L in lines if L['t0']-0.5<t<L['t1']+0.45]
+    act=[L for L in lines if L['t0']-0.5<t<L['t1']+0.75]
     if act: f*=1-scrim*max(cl((t-act[0]['t0']+0.5)/0.4)*cl((act[0]['t1']+0.7-t)/0.5) for _ in [0])
     for L in act:
         qi=eout((t-L['t0']+0.35)/0.55); qo=eio((t-L['t1'])/0.4)
@@ -85,54 +87,74 @@ while True:
             xs=np.arange(int(W/2-half),int(W/2+half))
             if len(xs):
                 d=np.abs(xs-W/2)/max(half,1); a=(1-d**3)*0.55
-                f[int(ty),xs]=f[int(ty),xs]*(1-a[:,None])+WHITE*a[:,None]
-                f[int(ty)+1,xs]=f[int(ty)+1,xs]*(1-a[:,None]*0.5)+IVORY*a[:,None]*0.5
+                for dy,cc,m in ((-1,EMER,0.5),(0,MINT,1.0),(1,EMER,0.8),(2,GREEN,0.5)):
+                    f[int(ty)+dy,xs]=f[int(ty)+dy,xs]*(1-a[:,None]*m)+cc*a[:,None]*m
             # the spark rides to the spoken word
             spoken=[w for w in L['ws'] if w['t']<=t]
             if spoken and qo<1:
                 cur=spoken[-1]; prev=spoken[-2] if len(spoken)>1 else cur
                 k=eout((t-cur['t'])/0.28); sx=prev['cx']+(cur['cx']-prev['cx'])*k
-                glow_dot(f,sx,ty,7*s,WHITE,0.9*(1-qo)); glow_dot(f,sx,ty,26*s,GOLD if cur['k'] else MINT,0.35*(1-qo))
-        for w in L['ws']:
-            if t<w['t']-0.05: continue
-            q=eout((t-w['t']+0.05)/0.42)                       # rise out of the thread
-            h=w['a'].shape[0]; rise=(1-q)*FS*0.55
-            # clip under the thread so the word emerges from the line
-            a=w['a'].copy(); y=LINE_Y-w['bl']+rise-qo*FS*0.35
+                glow_dot(f,sx,ty,7*s,WHITE,0.9*(1-qo)); glow_dot(f,sx,ty,26*s,EMER,0.55*(1-qo))
+        # green highlight capsule glides from word to word under the voice
+        spoken=[w for w in L['ws'] if w['t']<=t]
+        if spoken:
+            cur=spoken[-1]; prev=spoken[-2] if len(spoken)>1 else cur
+            k=eout((t-cur['t'])/0.24); pa=eout((t-L['ws'][0]['t'])/0.25)*(1-eio((t-L['t1'])/0.25))
+            px=prev['cx']+(cur['cx']-prev['cx'])*k; pw=prev['ww']+(cur['ww']-prev['ww'])*k+26*s
+            ph=FS*1.12; pcy=LINE_Y-FS*0.36
+            if pa>0.01:
+                x0,y0=int(px-pw/2),int(pcy-ph/2); r=int(ph/2)
+                m=np.zeros((int(ph)+4,int(pw)+4),np.float32)
+                cv2.rectangle(m,(r,0),(int(pw)-r,int(ph)),1.0,-1); cv2.circle(m,(r,r),r,1.0,-1,cv2.LINE_AA); cv2.circle(m,(int(pw)-r,r),r,1.0,-1,cv2.LINE_AA)
+                blit(f,cv2.GaussianBlur(m,(0,0),10*s),x0,y0+3*s,EMER,pa*0.45)
+                grad=np.linspace(1.15,0.85,m.shape[0])[:,None]
+                blit(f,m,x0,y0,GREEN,pa*0.92)
+                blit(f,m*np.clip(1-np.arange(m.shape[0])[:,None]/(m.shape[0]*0.45),0,1)*0.22,x0,y0,WHITE,pa)
+        for i,w in enumerate(L['ws']):
+            if t<w['t']-0.06: continue
+            qw=cl((t-w['t']+0.06)/0.30)                         # left-to-right letter reveal
+            q=back((t-w['t']+0.06)/0.45,1.9)                    # rise with a small bounce
+            qx=eio((t-L['t1']-i*0.035)/0.35)                    # staggered exit
+            h=w['a'].shape[0]; rise=(1-q)*FS*0.6
+            a=w['a'].copy(); y=LINE_Y-w['bl']+rise-qx*FS*0.6
             cut=int(LINE_Y+FS*0.30-y)
-            if cut<h: a[max(cut,0):]=0
-            if qo>0: a=cv2.GaussianBlur(a,(0,0),0.1+qo*3*s)
-            hot=math.exp(-max(t-w['t'],0)/0.55)                   # glows while spoken
-            col=(GOLD if w['k'] else IVORY)*(1-hot)+WHITE*hot
-            op=q*(1-qo)
+            if cut<h and qx<=0: a[max(cut,0):]=0
+            ww=a.shape[1]; edge=(np.arange(ww)/ww-(qw*1.3-0.15))/0.12
+            a*=np.clip(1-edge,0,1)[None,:]
+            if qx>0: a=cv2.GaussianBlur(a,(0,0),0.1+qx*4*s)
+            on=(w is spoken[-1]) if spoken else False
+            hot=math.exp(-max(t-w['t'],0)/0.5)
+            col=WHITE if (on or not w['k']) else KEYG
+            op=cl(q*1.3)*(1-qx)
             sh=cv2.GaussianBlur(a,(0,0),3.5*s)
-            blit(f,sh,w['x'],y+1.5*s,np.zeros(3,np.float32),op*0.7)
-            if w['k'] or hot>0.05:
-                gl=cv2.GaussianBlur(a,(0,0),9*s)
-                blit(f,gl,w['x'],y,GOLD if w['k'] else MINT,op*(0.55*hot+(0.30 if w['k'] else 0)))
+            blit(f,sh,w['x'],y+2*s,np.zeros(3,np.float32),op*(0.35 if on else 0.75))
+            if w['k'] and not on:
+                blit(f,cv2.GaussianBlur(a,(0,0),9*s),w['x'],y,EMER,op*0.55)
             blit(f,a,w['x'],y,col,op)
-            if w['k']:                                           # glint sweeping through the keyword
+            if w['k']:
                 gq=(t-w['t']-0.15)/0.6
                 if 0<gq<1:
-                    ww=a.shape[1]; gx=np.arange(ww)[None,:]/ww; gy=np.arange(a.shape[0])[:,None]/a.shape[0]
+                    gx=np.arange(ww)[None,:]/ww; gy=np.arange(h)[:,None]/h
                     band=np.exp(-(((gx+gy*0.3)-(-0.2+1.4*gq))/0.06)**2)
                     blit(f,a*band,w['x'],y,WHITE,op*0.9)
     # watermark: entrance (ring trace 0-1.2s of the window), then living light
     te=t-T0; qe=eout(te/0.9)
     wa=wm[...,3]*0.86*qe
+    blit(f,cv2.GaussianBlur(wa,(0,0),5*s),WX,WY+(1-qe)*10*s+2*s,np.zeros(3,np.float32),0.45)
+    blit(f,cv2.GaussianBlur(wa,(0,0),12*s),WX,WY+(1-qe)*10*s,EMER,0.35)
     blit(f,wa,WX,WY+(1-qe)*10*s,np.array([255,255,255],np.float32),1.0)
     if te<1.4:                                                  # light ring draws around the seal
         ang=np.degrees(np.arctan2(xx-WCX,-(yy-WCY)))%360
         ring=np.exp(-((np.hypot(xx-WCX,yy-WCY)-WR)/(1.6*s))**2)*(ang<=eout(te/1.1)*360)*(1-eio((te-0.9)/0.5))
-        f+=ring[...,None]*WHITE*0.8
+        f+=ring[...,None]*EMER*1.0
     th=math.radians((te*45)%360)                                 # slow orbiting spark
     glow_dot(f,WCX+WR*math.sin(th),WCY-WR*math.cos(th),2.2*s,WHITE,0.7*qe)
-    glow_dot(f,WCX+WR*math.sin(th),WCY-WR*math.cos(th),8*s,MINT,0.25*qe)
+    glow_dot(f,WCX+WR*math.sin(th),WCY-WR*math.cos(th),9*s,EMER,0.5*qe)
     gq=((te-1.5)%7.0)/0.9                                         # glint across the seal every 7 s
     if 0<gq<1:
         h,w_=wm.shape[:2]; gx=np.arange(w_)[None,:]/w_; gy=np.arange(h)[:,None]/h
         band=np.exp(-(((gx*0.7+gy*0.3)-(-0.2+1.4*eio(gq)))/0.07)**2)
-        blit(f,wm[...,3]*band,WX,WY,GOLD,0.85*qe)
+        blit(f,wm[...,3]*band,WX,WY,KEYG,0.9*qe)
     enc.stdin.write(np.clip(f,0,255).astype(np.uint8).tobytes())
 enc.stdin.close(); enc.wait()
 subprocess.run(['ffmpeg','-v','error','-y','-i',OUT+'.v.mp4','-ss','0','-i',IN,'-map','0:v','-map','1:a?','-c:v','copy','-c:a','copy','-shortest',OUT],check=True)
