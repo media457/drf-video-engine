@@ -15,6 +15,7 @@ if isinstance(CAP,list): CAP=dict(endt=1e9,lines=CAP)
 ENDT=CAP['endt']
 FONT='/home/user/vaynah/fonts/Manrope.ttf'; KFONT='/home/user/vaynah/fonts/PlayfairItalic.ttf'
 WM='/mnt/project-files/vaina/brand/watermark-white.png'
+NOFRAME=os.environ.get('NOFRAME')=='1'
 def cl(x,a=0.,b=1.): return min(max(x,a),b)
 def eout(x,p=3): x=cl(x); return 1-(1-x)**p
 def eio(x): x=cl(x); return 0.5-0.5*math.cos(math.pi*x)
@@ -149,10 +150,11 @@ while True:
     t=T0+n/FPS; n+=1
     f=np.frombuffer(buf,np.uint8).reshape(H,W,3).astype(np.float32)
     f_src=f.copy(); te0=t; qf=eout(te0/1.1)
-    ea=EDGE*qf*(0.34+0.06*math.sin(t*0.9))
-    f[:]=f*(1-ea)+EDGECOL*ea
-    brackets(f,t,qf)
-    for i,(px,py,R,spd) in enumerate(ORN):
+    if not NOFRAME:
+      ea=EDGE*qf*(0.34+0.06*math.sin(t*0.9))
+      f[:]=f*(1-ea)+EDGECOL*ea
+      brackets(f,t,qf)
+    for i,(px,py,R,spd) in enumerate([] if NOFRAME else ORN):
         qi=back((te0-0.15*i)/0.7,1.6)
         if qi>0: orn(f,px*W,py*H,1.8*R*s*qi*(1+0.04*math.sin(t*1.2+i)),t*spd+i*20)
     # captions
