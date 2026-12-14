@@ -66,7 +66,7 @@ for d in S:
     elif ty=='leak': ev(*next(WH),t,0.30)
     elif ty=='dissolve': ev(*(next(CA) if cold else next(WH)),t,0.20)
     elif ty=='tl': ev(*next(CA),t,0.16)
-    if d.get('ramp'):
+    if d.get('ramp') and d['clip']!='IMG_0078':   # user 2026-12-14: no sound on the 2:37 ramp
         if next(slow)=='B': sx(FS+'slowB.mp3',t+d['dur']*0.15,0.30,ss=0.0,dur=min(d['dur'],3.0),extra='afade=t=out:st=%.2f:d=0.8'%(min(d['dur'],3.0)-0.8))
         else: sx(FS+'slowA.mp3',t+d['dur']*0.1,0.26,ss=1.5,dur=min(d['dur'],3.0),extra='afade=t=in:d=0.3,afade=t=out:st=%.2f:d=0.8'%(min(d['dur'],3.0)-0.8))
     if d.get('tl') and d['tl']>=2 and not ty: ev(*next(CA),t,0.14)
@@ -76,7 +76,7 @@ sx(FS+'hangers.mp3',M['hangers']-0.2,0.9,ss=4.6,dur=5.5,extra='afade=t=in:d=0.3,
 for k,rate in (('arrival',1.0),('interview',0.88),('meeting',1.12)):
     sx(FS+'booms.mp3',M[k]-1.05,0.40,ss=0.0,dur=5.0,extra='asetrate=%d,aresample=48000,afade=t=out:st=3.5:d=1.5'%int(48000*rate))
 # a warm sunrise swell that blooms into the meeting (children receive their kits)
-sx(FS+'riser.mp3',M['meeting']-5.1,0.55,ss=4.0,dur=6.9,extra='afade=t=in:d=1.0,afade=t=out:st=5.6:d=1.3')
+if 0: sx(FS+'riser.mp3',M['meeting']-5.1,0.55,ss=4.0,dur=6.9,extra='afade=t=in:d=1.0,afade=t=out:st=5.6:d=1.3')
 n=len(labels)
 fc=';'.join(fl)+';'+''.join(labels)+f'amix=inputs={n}:normalize=0:dropout_transition=0,atrim=0:{TOT},alimiter=limit=0.95[m]'
 os.makedirs(os.path.dirname(OUT),exist_ok=True)

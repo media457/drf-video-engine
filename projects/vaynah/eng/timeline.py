@@ -113,7 +113,7 @@ mark('thanksmontage')
 thanks('T1',tin=W); thanks('T3',tin=WL); thanks('T7',tin=W)
 mark('close')
 mark('vo8')
-add(8.75, clip='N31',a=1.6,b=8.82,hold=1.5,look='warm',z=[(0,1.02),(0.8,1.12),(1,1.16)],label='CLOSE: small girl runs to lens, waves, says thanks; freeze')
+add(9.75, clip='N31',a=1.6,b=8.82,hold=2.5,look='warm',z=[(0,1.02),(0.8,1.12),(1,1.16)],label='CLOSE: small girl runs to lens, waves, says thanks; freeze')
 LIVE.append(('N31',7.55,8.82,S[-1]['start']+(7.55-1.6),0))
 add(7.0, clip='ENDCARD',a=0.0,b=7.0,raw=True,look='warm',z=[(0,1.0),(1,1.0)],tin=dict(type='leak',dur=1.0),label='END CARD: textless seal')
 # calm pass (v3, client): no whips, no yaw/roll/pitch wobble; soft dissolves; zoom-through only where a chapter opens;
