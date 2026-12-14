@@ -131,7 +131,9 @@ BNAVY=np.array([16,27,56],np.float32)                       # brand navy #101B38
 RING_IN=bez(0.16,1.0,0.30,1.0)                               # expo-out: rings burst out fast, then glide into place
 RINGS=((330,26,0.6,0.0,1.0,0.10),(450,34,-0.45,1.9,0.85,0.22),(600,44,0.32,3.3,0.70,0.34),(780,58,-0.25,0.8,0.55,0.46))
 def background(t):
-    bg=PHOTO.copy()
+    zs=1+0.14*(0.25*(t/DUR)+0.75*ss(t/DUR))                  # slow continuous camera push onto the girl's face
+    FX,FY=540*SC,500*SC
+    bg=cv2.warpAffine(PHOTO,np.float32([[zs,0,FX*(1-zs)],[0,zs,FY*(1-zs)]]),(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
     land=t-T_LAND
     pulse=math.exp(-((land-0.12)/0.18)**2) if land>-0.2 else 0
     # navy legibility veil around the logo/title area (keeps white type readable on the photo)
