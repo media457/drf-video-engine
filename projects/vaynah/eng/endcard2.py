@@ -197,6 +197,6 @@ for n_ in range(int(DUR*FPS)):
     # bloom, vignette, grain-free; fade in/out
     hi=np.clip(f-248,0,None); f+=cv2.GaussianBlur(hi,(0,0),18*s)*0.35
     vig=np.clip(1-(rr/(0.95*H))**2.0,0.25,1)[...,None]
-    k=eio(t/0.45)*eio((DUR-t)/1.1)
+    k=eio((DUR-t)/1.1)   # no fade from black: the outro dissolves in over the frozen last shot
     p.stdin.write(np.clip(f*vig*k,0,255).astype(np.uint8).tobytes())
 p.stdin.close(); p.wait(); print(OUT)

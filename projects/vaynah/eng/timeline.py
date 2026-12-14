@@ -115,7 +115,7 @@ mark('close')
 mark('vo8')
 add(9.75, clip='N31',a=1.6,b=8.82,hold=2.5,look='warm',z=[(0,1.02),(0.8,1.12),(1,1.16)],label='CLOSE: small girl runs to lens, waves, says thanks; freeze')
 LIVE.append(('N31',7.55,8.82,S[-1]['start']+(7.55-1.6),0))
-add(7.0, clip='ENDCARD',a=0.0,b=7.0,raw=True,look='warm',z=[(0,1.0),(1,1.0)],tin=dict(type='leak',dur=1.0),label='END CARD: textless seal')
+add(7.0, clip='ENDCARD',a=0.0,b=7.0,raw=True,look='warm',z=[(0,1.0),(1,1.0)],tin=dict(type='dissolve',dur=0.8),label='END CARD: textless seal')
 # calm pass (v3, client): no whips, no yaw/roll/pitch wobble; soft dissolves; zoom-through only where a chapter opens;
 # thanks shots always open on a clean cut so the child's word is never under a transition
 CHAPTER_STARTS={M[k] for k in ('arrival','pieces','delivery','meeting','beforeafter')}

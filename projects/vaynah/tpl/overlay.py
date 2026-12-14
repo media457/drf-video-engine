@@ -10,7 +10,9 @@ IN,T0,T1,OUT=sys.argv[1],float(sys.argv[2]),float(sys.argv[3]),sys.argv[4]
 pr=subprocess.run(['ffprobe','-v','error','-select_streams','v','-show_entries','stream=width,height','-of','csv=p=0',IN],capture_output=True,text=True).stdout.split(',')
 W,H=int(pr[0]),int(pr[1]); s=W/1080.; FPS=30
 HERE=os.path.dirname(os.path.abspath(__file__))
-CAP=json.load(open(os.path.join(HERE,'captions_no.json')))
+CAP=json.load(open(os.environ.get('CAPS',os.path.join(HERE,'captions_en.json'))))
+if isinstance(CAP,list): CAP=dict(endt=1e9,lines=CAP)
+ENDT=CAP['endt']
 FONT='/home/user/vaynah/fonts/Manrope.ttf'; KFONT='/home/user/vaynah/fonts/PlayfairItalic.ttf'
 WM='/mnt/project-files/vaina/brand/watermark-white.png'
 def cl(x,a=0.,b=1.): return min(max(x,a),b)
@@ -35,19 +37,27 @@ def sprite(txt,key):
     base=(pad+int(FS*SS*0.15)+f.getmetrics()[0])/SS      # baseline row inside the sprite
     return a,base
 SPACE=F.getlength(' ')/SS
-LINE_Y=0.755*H
+LINE_Y=0.755*H; ROWG=1.24*FS; MAXW=0.86*W; PAD=12
 lines=[]
-for L in CAP:
+for L in CAP['lines']:
     ws=[]
     for w in L['words']:
-        a,bl=sprite(w['w'],w.get('k',False)); ws.append(dict(w=w['w'],t=w['t'],k=w.get('k',False),a=a,bl=bl))
-    tot=sum(x['a'].shape[1] for x in ws)+SPACE*(len(ws)-1)-24*s*0  # sprite pads included; tighten below
-    pad=12
-    tot=sum(x['a'].shape[1]-2*pad for x in ws)+SPACE*(len(ws)-1)
-    x=W/2-tot/2
+        a,bl=sprite(w['w'],w.get('k',False)); ws.append(dict(w=w['w'],t=w['t'],k=w.get('k',False),a=a,bl=bl,ww=a.shape[1]-2*PAD))
+    # wrap into balanced rows (never wider than MAXW)
+    tot=sum(x['ww'] for x in ws)+SPACE*(len(ws)-1)
+    nrows=max(1,math.ceil(tot/MAXW)); target=tot/nrows
+    rows=[[]]; cur=0
     for x_ in ws:
-        x_['x']=x-pad; x_['ww']=x_['a'].shape[1]-2*pad; x_['cx']=x+x_['ww']/2; x+=x_['a'].shape[1]-2*pad+SPACE
-    lines.append(dict(ws=ws,t0=L['t0'],t1=L['t1'],w=tot))
+        add=x_['ww']+(SPACE if rows[-1] else 0)
+        if rows[-1] and (cur+add>MAXW or (cur+add/2>target and len(rows)<nrows)): rows.append([]); cur=0; add=x_['ww']
+        rows[-1].append(x_); cur+=add
+    wmax=0
+    for r,row in enumerate(rows):
+        rw=sum(x['ww'] for x in row)+SPACE*(len(row)-1); wmax=max(wmax,rw); x=W/2-rw/2
+        by=LINE_Y-(len(rows)-1-r)*ROWG
+        for x_ in row:
+            x_['x']=x-PAD; x_['cx']=x+x_['ww']/2; x_['by']=by; x+=x_['ww']+SPACE
+    lines.append(dict(ws=ws,t0=L['t0'],t1=L['t1'],w=wmax,style=L.get('style','vo'),nrows=len(rows)))
 # ---------- watermark ----------
 wm=np.array(Image.open(WM).convert('RGBA')).astype(np.float32)/255.
 WS=int(118*s); wm=cv2.resize(wm,(WS,int(WS*wm.shape[0]/wm.shape[1])),interpolation=cv2.INTER_AREA)
@@ -130,7 +140,7 @@ def orn(f,cx,cy,R,deg):
 # ---------- render ----------
 dec=subprocess.Popen(['ffmpeg','-v','error','-ss',str(0),'-i',IN,'-t',str(T1-T0),'-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-',
-                      '-c:v','libx264','-preset','medium','-crf','16','-pix_fmt','yuv420p',OUT+'.v.mp4'],stdin=subprocess.PIPE)
+                      '-c:v','libx264','-preset','medium','-crf',os.environ.get('CRF','17'),'-maxrate',os.environ.get('MAXR','8M'),'-bufsize','16M','-pix_fmt','yuv420p',OUT+'.v.mp4'],stdin=subprocess.PIPE)
 scrim=(np.clip((yy/H-0.60)/0.40,0,1)**1.6*0.42)[...,None]           # soft dark gradient for legibility
 n=0
 while True:
@@ -138,7 +148,7 @@ while True:
     if len(buf)<W*H*3: break
     t=T0+n/FPS; n+=1
     f=np.frombuffer(buf,np.uint8).reshape(H,W,3).astype(np.float32)
-    te0=t-T0; qf=eout(te0/1.1)
+    f_src=f.copy(); te0=t; qf=eout(te0/1.1)
     ea=EDGE*qf*(0.34+0.06*math.sin(t*0.9))
     f[:]=f*(1-ea)+EDGECOL*ea
     brackets(f,t,qf)
@@ -147,68 +157,63 @@ while True:
         if qi>0: orn(f,px*W,py*H,1.8*R*s*qi*(1+0.04*math.sin(t*1.2+i)),t*spd+i*20)
     # captions
     act=[L for L in lines if L['t0']-0.5<t<L['t1']+0.75]
-    if act: f*=1-scrim*max(cl((t-act[0]['t0']+0.5)/0.4)*cl((act[0]['t1']+0.7-t)/0.5) for _ in [0])
+    if act:
+        L0=act[0]; sa=cl((t-L0['t0']+0.5)/0.4)*cl((L0['t1']+0.7-t)/0.5)
+        f*=1-scrim*sa*(1.15 if L0['nrows']>1 else 1.0)
     for L in act:
+        calm=L['style']=='calm'
         qi=eout((t-L['t0']+0.35)/0.55); qo=eio((t-L['t1'])/0.4)
-        # the thread: draws out from the centre, retracts on exit
+        ty=LINE_Y+FS*0.30
         half=(L['w']/2+40*s)*qi*(1-qo)
-        if half>1:
-            ty=LINE_Y+FS*0.30
+        if half>1:                                              # the green light thread under the caption
             xs=np.arange(int(W/2-half),int(W/2+half))
             if len(xs):
-                d=np.abs(xs-W/2)/max(half,1); a=(1-d**3)*0.55
+                d=np.abs(xs-W/2)/max(half,1); a=(1-d**3)*(0.35 if calm else 0.55)
                 for dy,cc,m in ((-1,EMER,0.5),(0,MINT,1.0),(1,EMER,0.8),(2,GREEN,0.5)):
                     f[int(ty)+dy,xs]=f[int(ty)+dy,xs]*(1-a[:,None]*m)+cc*a[:,None]*m
-            # the spark rides to the spoken word
-            spoken=[w for w in L['ws'] if w['t']<=t]
-            if spoken and qo<1:
-                cur=spoken[-1]; prev=spoken[-2] if len(spoken)>1 else cur
-                k=eout((t-cur['t'])/0.28); sx=prev['cx']+(cur['cx']-prev['cx'])*k
+            shown=[w for w in L['ws'] if w['t']<=t]
+            if shown and qo<1 and not calm:                     # spark rides the reveal
+                cur=shown[-1]; prev=shown[-2] if len(shown)>1 else cur
+                k=eout((t-cur['t'])/0.2); sx=prev['cx']+(cur['cx']-prev['cx'])*k
                 glow_dot(f,sx,ty,7*s,WHITE,0.9*(1-qo)); glow_dot(f,sx,ty,26*s,EMER,0.55*(1-qo))
-        # green highlight capsule glides from word to word under the voice
-        spoken=[w for w in L['ws'] if w['t']<=t]
-        if spoken:
-            cur=spoken[-1]; prev=spoken[-2] if len(spoken)>1 else cur
-            k=eout((t-cur['t'])/0.24); pa=eout((t-L['ws'][0]['t'])/0.25)*(1-eio((t-L['t1'])/0.25))
-            px=prev['cx']+(cur['cx']-prev['cx'])*k; pw=prev['ww']+(cur['ww']-prev['ww'])*k+26*s
-            ph=FS*1.12; pcy=LINE_Y-FS*0.36
-            if pa>0.01:
-                x0,y0=int(px-pw/2),int(pcy-ph/2); r=int(ph/2)
-                m=np.zeros((int(ph)+4,int(pw)+4),np.float32)
-                cv2.rectangle(m,(r,0),(int(pw)-r,int(ph)),1.0,-1); cv2.circle(m,(r,r),r,1.0,-1,cv2.LINE_AA); cv2.circle(m,(int(pw)-r,r),r,1.0,-1,cv2.LINE_AA)
-                blit(f,cv2.GaussianBlur(m,(0,0),10*s),x0,y0+3*s,EMER,pa*0.45)
-                grad=np.linspace(1.15,0.85,m.shape[0])[:,None]
-                blit(f,m,x0,y0,GREEN,pa*0.92)
-                blit(f,m*np.clip(1-np.arange(m.shape[0])[:,None]/(m.shape[0]*0.45),0,1)*0.22,x0,y0,WHITE,pa)
+        for w in L['ws']:                                       # green capsule pops behind the keyword
+            if not w['k'] or calm or t<w['t']: continue
+            pa=back((t-w['t'])/0.32,1.4)*(1-eio((t-L['t1'])/0.3))
+            if pa<=0.01: continue
+            pw=(w['ww']+28*s)*min(pa,1.06); ph=FS*1.14; pcy=w['by']-FS*0.36
+            x0,y0=int(w['cx']-pw/2),int(pcy-ph/2); r=int(ph/2)
+            m=np.zeros((int(ph)+4,int(pw)+4),np.float32)
+            cv2.rectangle(m,(r,0),(max(int(pw)-r,r),int(ph)),1.0,-1); cv2.circle(m,(r,r),r,1.0,-1,cv2.LINE_AA); cv2.circle(m,(max(int(pw)-r,r),r),r,1.0,-1,cv2.LINE_AA)
+            op=cl(pa)
+            blit(f,cv2.GaussianBlur(m,(0,0),10*s),x0,y0+3*s,EMER,op*0.45)
+            blit(f,m,x0,y0,GREEN,op*0.92)
+            blit(f,m*np.clip(1-np.arange(m.shape[0])[:,None]/(m.shape[0]*0.45),0,1)*0.22,x0,y0,WHITE,op)
         for i,w in enumerate(L['ws']):
             if t<w['t']-0.06: continue
             qw=cl((t-w['t']+0.06)/0.30)                         # left-to-right letter reveal
-            q=back((t-w['t']+0.06)/0.45,1.9)                    # rise with a small bounce
-            qx=eio((t-L['t1']-i*0.035)/0.35)                    # staggered exit
-            h=w['a'].shape[0]; rise=(1-q)*FS*0.6
-            a=w['a'].copy(); y=LINE_Y-w['bl']+rise-qx*FS*0.6
-            cut=int(LINE_Y+FS*0.30-y)
+            q=back((t-w['t']+0.06)/0.45,1.9 if not calm else 0.6)   # rise (calm: no bounce)
+            qx=eio((t-L['t1']-i*0.03)/0.35)                     # staggered exit
+            h=w['a'].shape[0]; rise=(1-q)*FS*(0.6 if not calm else 0.35)
+            a=w['a'].copy(); y=w['by']-w['bl']+rise-qx*FS*0.6
+            cut=int(w['by']+FS*0.30-y)
             if cut<h and qx<=0: a[max(cut,0):]=0
             ww=a.shape[1]; edge=(np.arange(ww)/ww-(qw*1.3-0.15))/0.12
             a*=np.clip(1-edge,0,1)[None,:]
             if qx>0: a=cv2.GaussianBlur(a,(0,0),0.1+qx*4*s)
-            on=(w is spoken[-1]) if spoken else False
-            hot=math.exp(-max(t-w['t'],0)/0.5)
-            col=WHITE if (on or not w['k']) else KEYG
+            col=WHITE if (not w['k'] or not calm) else KEYG
+            if calm: col=np.array([250,248,240],np.float32)
             op=cl(q*1.3)*(1-qx)
             sh=cv2.GaussianBlur(a,(0,0),3.5*s)
-            blit(f,sh,w['x'],y+2*s,np.zeros(3,np.float32),op*(0.35 if on else 0.75))
-            if w['k'] and not on:
-                blit(f,cv2.GaussianBlur(a,(0,0),9*s),w['x'],y,EMER,op*0.55)
+            blit(f,sh,w['x'],y+2*s,np.zeros(3,np.float32),op*(0.45 if w['k'] and not calm else 0.8))
             blit(f,a,w['x'],y,col,op)
-            if w['k']:
-                gq=(t-w['t']-0.15)/0.6
+            if w['k'] and not calm:
+                gq=(t-w['t']-0.2)/0.6
                 if 0<gq<1:
                     gx=np.arange(ww)[None,:]/ww; gy=np.arange(h)[:,None]/h
                     band=np.exp(-(((gx+gy*0.3)-(-0.2+1.4*gq))/0.06)**2)
-                    blit(f,a*band,w['x'],y,WHITE,op*0.9)
+                    blit(f,a*band,w['x'],y,KEYG,op*0.9)
     # watermark: entrance (ring trace 0-1.2s of the window), then living light
-    te=t-T0; qe=eout(te/0.9)
+    te=t; qe=eout(te/0.9)
     wa=wm[...,3]*0.86*qe
     blit(f,cv2.GaussianBlur(wa,(0,0),5*s),WX,WY+(1-qe)*10*s+2*s,np.zeros(3,np.float32),0.45)
     blit(f,cv2.GaussianBlur(wa,(0,0),12*s),WX,WY+(1-qe)*10*s,EMER,0.35)
@@ -225,6 +230,8 @@ while True:
         h,w_=wm.shape[:2]; gx=np.arange(w_)[None,:]/w_; gy=np.arange(h)[:,None]/h
         band=np.exp(-(((gx*0.7+gy*0.3)-(-0.2+1.4*eio(gq)))/0.07)**2)
         blit(f,wm[...,3]*band,WX,WY,KEYG,0.9*qe)
+    G=1-eio((t-(ENDT-0.4))/0.6)
+    if G<1: f=f_src*(1-G)+f*G
     enc.stdin.write(np.clip(f,0,255).astype(np.uint8).tobytes())
 enc.stdin.close(); enc.wait()
 subprocess.run(['ffmpeg','-v','error','-y','-i',OUT+'.v.mp4','-ss','0','-i',IN,'-map','0:v','-map','1:a?','-c:v','copy','-c:a','copy','-shortest',OUT],check=True)
