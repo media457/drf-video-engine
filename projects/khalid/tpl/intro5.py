@@ -270,6 +270,11 @@ def frame(t):
         IV=np.array([250,245,236],np.float32); RD=np.array([226,36,48],np.float32)
         col=IV*(1-red[...,None])+RD*red[...,None]
         if red.max()>0: fr=add_glow(fr,m*red,(200,20,35),X,Y,30,0.55)
+        if red.max()>0:                                       # thin white keyline appears with the red, separating the word from the photo
+            k=max(3,int(round(5*SC))|1); mo=np.clip(m,0,1)
+            ring_=np.clip(cv2.dilate(mo,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(k,k)))-mo,0,1)
+            ring_=cv2.GaussianBlur(ring_,(0,0),0.6)*cv2.dilate(red,np.ones((k,k),np.uint8))
+            over(fr,ring_*0.95,(255,255,255),X,Y); fr=add_glow(fr,ring_,(255,255,255),X,Y,3,0.25)
         Xi,Yi=int(round(X)),int(round(Y)); x0,y0=max(Xi,0),max(Yi,0); x1,y1=min(Xi+w,W),min(Yi+h,H)
         mm=np.clip(m,0,1)[y0-Yi:y1-Yi,x0-Xi:x1-Xi][...,None]
         fr[y0:y1,x0:x1]=fr[y0:y1,x0:x1]*(1-mm)+col[y0-Yi:y1-Yi,x0-Xi:x1-Xi]*mm
