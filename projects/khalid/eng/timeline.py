@@ -49,6 +49,6 @@ nxt(1.8,clip=P+'540',a=13.6,b=17.2,look='warm',z=Z0,label='boys with bags')
 nxt(1.8,clip=P+'606',a=190.0,b=196.0,look='warm',z=Z0,label='volunteer ties shoes')
 # ---- CLOSE ----
 nxt(3.4,clip=P+'606',a=202.6,b=206.0,look='warm',z=[(0,1.06),(1,1.0)],label='barefoot boy now stands, thumbs up')
-nxt(3.4,clip=P+'564',a=1.4,b=4.8,look='warm',z=[(0,1.0),(1,1.06)],fade_out=0.4,label='KISS')
+nxt(3.4,clip=P+'564',a=1.4,b=4.8,look='warm',z=[(0,1.0),(1,1.06)],label='KISS')
 END=_t[0]
 def T(label): return next(d['start'] for d in S if d['label']==label)

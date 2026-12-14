@@ -83,6 +83,14 @@ add(F('mixkit-bass-double-swell-2666.wav'),56.30,0.24,dur=2.4,extra='afade=t=out
 add(F('mixkit-drum-deep-impact-563.wav'),56.50,0.38)
 add(F('chime.mp3'),60.45,0.35)               # the kiss
 add(F('breeze.mp3'),60.00,0.25)
+# ===== END CARD (appended after the last shot) =====
+if TOT>END+1:
+    E=END
+    add(F('mixkit-cinematic-wind-swoosh-1471.wav'),E+0.30,0.35)
+    add(F('mixkit-cinematic-transition-swoosh-heartbeat-trailer-488.wav'),E+0.8,0.40,ss=2.0,dur=5,extra='afade=t=out:st=4:d=1')
+    add(F('mixkit-air-woosh-1489.wav'),E+1.5,0.28)
+    add(F('mixkit-drum-deep-impact-563.wav'),E+1.9,0.55)
+    add(F('mixkit-christmas-magic-bell-hit-939.wav'),E+3.2,0.12)
 fl.append(''.join(labels)+f"amix=inputs={len(labels)}:normalize=0,volume='if(between(t,{BLACK[0]},{BLACK[1]-0.1}),0,1)':eval=frame,atrim=0:{TOT},afade=t=out:st={TOT-0.8}:d=0.8,loudnorm=I=-14:TP=-1.5:LRA=11[out]")
 subprocess.run(['ffmpeg','-nostdin','-v','error','-y']+ins+['-filter_complex',';'.join(fl),'-map','[out]','-ar','48000',OUT],check=True)
 print('ok',OUT,len(labels),'layers')
