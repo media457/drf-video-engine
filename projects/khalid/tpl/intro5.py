@@ -128,6 +128,7 @@ BG=NAVY*(1-G)**1.3+DEEP*(1-(1-G)**1.3); ANG=np.arctan2(yy-YL,xx-CX)
 random.seed(4); DUST=[(random.uniform(0,W),random.uniform(0,H),random.uniform(1.2,3.4)*SC,random.uniform(-4,4)*SC,random.uniform(-26,-8)*SC,random.uniform(0.10,0.42),random.uniform(0,6.28)) for _ in range(70)]
 PHOTO=cv2.resize(cv2.cvtColor(cv2.imread(os.environ.get('INTRO_BG','/mnt/project-files/khalid-school/intro/bg_photo.jpg')),cv2.COLOR_BGR2RGB),(W,H),interpolation=cv2.INTER_AREA).astype(np.float32)
 BNAVY=np.array([16,27,56],np.float32)                       # brand navy #101B38
+GNAVY=np.array([14,36,104],np.float32)                      # glow navy, leaning blue (darken blend)
 RING_IN=bez(0.16,1.0,0.30,1.0)                               # expo-out: rings burst out fast, then glide into place
 RINGS=((330,26,0.6,0.0,1.0,0.10),(450,34,-0.45,1.9,0.85,0.22),(600,44,0.32,3.3,0.70,0.34),(780,58,-0.25,0.8,0.55,0.46))
 def background(t):
@@ -149,8 +150,10 @@ def background(t):
         band=np.exp(-((D0-R)/(wd*SC*0.55))**2)
         core+=amp*band*lit*op; halo+=amp*np.exp(-((D0-R)/(wd*SC*2.4))**2)*lit*op
     a=np.clip(core*0.80+halo*0.42,0,0.88)*(1+0.35*pulse)
-    bg=bg*(1-a[...,None])+BNAVY*a[...,None]
-    edge=np.clip(core,0,1)*0.10                               # faint cool sheen on the ring cores so they read as glow, not paint
+    # DARKEN blend (per-channel min) with a blue-leaning navy, then mixed by the ring opacity
+    dk=np.minimum(bg,GNAVY)
+    bg=bg*(1-a[...,None])+dk*a[...,None]
+    edge=np.clip(core,0,1)*0.05                               # faint cool sheen on the ring cores so they read as glow, not paint
     bg=bg+np.array([70,100,170],np.float32)*edge[...,None]
     # dust (soft bokeh, slow upward drift)
     L=np.zeros((H,W),np.float32)
