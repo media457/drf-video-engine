@@ -108,8 +108,11 @@ def make_badge():
     hl=Image.new('L',(d,d),0); ImageDraw.Draw(hl).ellipse((int(d*0.12),int(d*0.06),int(d*0.88),int(d*0.62)),fill=60)
     hl=hl.filter(__import__('PIL.ImageFilter',fromlist=['x']).GaussianBlur(d*0.08))
     a=np.array(im).astype(np.float32); a[...,:3]+=np.array(hl,np.float32)[...,None]*0.5; im=Image.fromarray(np.clip(a,0,255).astype(np.uint8),'RGBA'); dr=ImageDraw.Draw(im)
-    f=ImageFont.truetype(THM,int(d*0.74),layout_engine=ImageFont.Layout.RAQM)
-    dr.text((d/2,d/2+d*0.03),'2',font=f,fill=(255,255,255,255),anchor='mm')
+    def ink(fs):                                                    # measure the digit's real rendered ink box
+        f=ImageFont.truetype(THM.replace('Bold','Black'),fs); g=Image.new('L',(fs*2,fs*2),0); ImageDraw.Draw(g).text((fs//2,fs//2),'2',font=f,fill=255)
+        bb=g.getbbox(); return f,(bb[0]-fs//2,bb[1]-fs//2,bb[2]-fs//2,bb[3]-fs//2)
+    f,bb=ink(400); fs=int(400*d*0.70/(bb[3]-bb[1])); f,bb=ink(fs)
+    dr.text((d/2-(bb[0]+bb[2])/2,d/2-(bb[1]+bb[3])/2),'2',font=f,fill=(255,255,255,255))
     return np.array(im.resize((BD,BD),Image.LANCZOS)).astype(np.float32)/255
 BADGE=make_badge()
 ts_=SPROJ[ty0:ty0+TH_,tx0_:tx0_+TW_][TM>0.05]; S_T0,S_T1=ts_.min(),ts_.max()
