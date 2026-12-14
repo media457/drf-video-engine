@@ -61,7 +61,7 @@ def camera(img,z,fx,fy,yaw,pitch,roll,dx=0,dy=0):
 class Shot:
     def __init__(s,d): s.d=d; s.R=None
     def load(s):
-        d=s.d; p=prep(key_of(d),d['clip'],d['a'],d['b'],tl=d.get('tl',1),stab=d.get('stab',False),retime=retime_of(d))
+        d=s.d; p=prep(key_of(d),d['clip'],d['a'],d['b'],tl=d.get('tl',1),stab=d.get('stab',False),retime=retime_of(d),mfps=d.get('mfps',120))
         s.R=Reader(p)
         smp=[cv2.resize(s.R.get(int(s.R.n*k)),(270,480)) for k in (0.2,0.5,0.8)]
         s.R.close(); s.corr,s.gain=shot_stats(smp)
@@ -70,7 +70,7 @@ class Shot:
         d=s.d; u=cl(t/d['dur'])
         ramp=d.get('ramp')
         if ramp:   # 120 fps optical-flow master: position by absolute source time
-            fi=cl(pchip(ramp,u))*(d['b']-d['a'])*120
+            fi=cl(pchip(ramp,u))*(d['b']-d['a'])*d.get('mfps',120)
         else:      # prep is already retimed to the output rate: strict 1:1 frame mapping
             fi=t*FPS
         fi=min(fi,s.R.n-1); k=int(fi); w=fi-k
