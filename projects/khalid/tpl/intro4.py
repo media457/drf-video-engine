@@ -295,7 +295,7 @@ def frame(t):
             pa=eback((t-(1.55+i*0.022*len(SLOG)*0.5/len(SLOG)*2+0.35))/0.35)*(1-ss((t-EX-0.05)/0.3))
             if pa>0:
                 cx=int(CX-SW/2+x+cw*0.5); cy=int(BASE_SLO-4*SC); cv2.circle(fr,(cx,cy),max(1,int(4.2*SC*pa)),(228,38,46),-1,cv2.LINE_AA)
-    draw_words_ar(fr,t,BASE_NAME+int(14*SC),3.50)
+    draw_words_ar(fr,t,BASE_NAME+int(14*SC)-int(82*SC*RAMP((t-3.98)/0.70)),3.50)   # settles up under the title on a speed ramp
     # --- ball (comet trail, depth scale, occluded by the heart when behind) ---
     b=ball(t)
     if b:
