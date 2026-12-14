@@ -1226,17 +1226,17 @@
    "style": "tag",
    "words": [
     {
-     "w": "Thank",
+     "w": "I'm",
      "t": 162.927,
      "k": false
     },
     {
-     "w": "You,",
+     "w": "So",
      "t": 163.092,
      "k": false
     },
     {
-     "w": "Vaynah!",
+     "w": "Happy!",
      "t": 163.257,
      "k": true
     }
@@ -1455,17 +1455,17 @@
    "style": "tag",
    "words": [
     {
-     "w": "I'm",
+     "w": "Thank",
      "t": 178.52,
      "k": false
     },
     {
-     "w": "So",
+     "w": "You,",
      "t": 178.685,
      "k": false
     },
     {
-     "w": "Happy!",
+     "w": "Vaynah!",
      "t": 178.85,
      "k": true
     }

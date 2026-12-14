@@ -48,7 +48,7 @@ IV = [(0.06, 2.68, "People Everywhere Love The Winter."),
       (25.10, 28.16, "85 Children, 85 Sets Of Winter Clothes."),
       (28.60, 30.92, "This Is Not Just A Charity Project,"),
       (31.86, 34.22, "It Is A Message Of Solidarity And Peace.")]
-THX = {'T8': ("I'm So Happy!", "Happy!")}
+THX = {'T4': ("I'm So Happy!", "Happy!")}
 lines = []
 def words(text, kw, t0, t1, calm=False):
     ws = text.split()
