@@ -86,6 +86,32 @@ def build(GT,PH,off,tl):
             G.append(dict(text=text,ext=ext,tim=tim))
         G2.append(dict(lines=G,key=key))
     return G2
+GT_EN=[(["Who Helps The Orphan","Into His Coat?"],"Orphan",[0]),
+(["At Khalid Bin","Al-Waleed School"],"Khalid Bin",[1]),
+(["Among The Rubble","And The Tents"],"Rubble",[2]),
+(["Children Who Have Lost","Those Who Kept Them Warm"],"Lost",[3,4]),
+(["So We Came To Them"],"Came",[5]),(["We Know Them,","Name By Name"],None,[6,7]),
+(["We Sat Down","At Their Feet"],"Their Feet",[8]),(["Dressing Them With","Our Own Hands"],"Own Hands",[9]),
+(["As An Absent Father's Hand","Would Have Done"],"Absent Father's Hand",[10]),(["Warm Socks,","New Shoes"],None,[11,12]),
+(["And A Coat Zipped","All The Way Up"],"Coat",[13]),(["They Left The Cold","Behind Them, On The Ground"],"Cold",[14,15]),
+(["Then They Stood","Before Us"],None,[16]),(["As If Seeing Themselves","For The First Time"],"First Time",[17]),
+(["Winter Will Not Change"],None,[18]),(["But From Today, They Will","Not Face It Alone"],"Alone",[19]),
+(["Dawah Relief Foundation"],"Dawah Relief",[20]),(["Warmth That Reaches Those","Who Lost Their Warmth"],"Warmth",[21])]
+GT_NO=[(["Hvem Hjelper Det Farløse","Barnet I Jakken?"],"Farløse",[0]),
+(["På Khalid Bin","Al-Waleed-Skolen"],"Khalid Bin",[1]),
+(["Mellom Ruiner","Og Telt"],"Ruiner",[2]),
+(["Barn Som Har Mistet","Dem Som Holdt Dem Varme"],"Mistet",[3,4]),
+(["Så Kom Vi Til Dem"],"Kom",[5]),(["Vi Kjenner Dem,","Navn For Navn"],None,[6,7]),
+(["Vi Satte Oss","Ved Føttene Deres"],"Føttene",[8]),(["Og Kledde På Dem","Med Egne Hender"],"Egne Hender",[9]),
+(["Slik En Fraværende Fars","Hånd Ville Ha Gjort"],"Fraværende Fars",[10]),(["Varme Sokker,","Nye Sko"],None,[11,12]),
+(["Og En Jakke,","Glidelåsen Helt Opp"],"Jakke",[13]),(["Kulden La De Bak Seg,","På Bakken"],"Kulden",[14,15]),
+(["Så Sto De","Foran Oss"],None,[16]),(["Som Om De Så Seg Selv","For Første Gang"],"Første Gang",[17]),
+(["Vinteren Vil Ikke","Forandre Seg"],None,[18]),(["Men Fra I Dag Skal De","Ikke Møte Den Alene"],"Alene",[19]),
+(["Dawah Relief Foundation"],"Dawah Relief",[20]),(["Varme Som Når Dem","Som Mistet Varmen"],"Varme",[21])]
+if LANG!='ar':
+    PL=json.load(open(os.path.dirname(os.path.abspath(__file__))+f'/../audio/vo_place_{LANG}.json'))
+    PH=[(p['at']+0.04,p['at']+p['b']-p['a']-0.06) for p in PL]
+    GT=GT_EN if LANG=='en' else GT_NO
 GROUPS=build(GT,PH,off,tl)
 def eo(x): x=min(max(x,0),1); return 1-(1-x)**3
 def ss(x): x=min(max(x,0),1); return x*x*(3-2*x)

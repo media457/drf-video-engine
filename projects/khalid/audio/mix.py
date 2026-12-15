@@ -11,7 +11,7 @@ def F(n):
         if g: return g[0]
     raise FileNotFoundError(n)
 VO=os.environ.get('VO','/home/user/khalid/vo/vo_raw.mp3')
-PLACE=json.load(open(os.path.dirname(os.path.abspath(__file__))+'/vo_place.json')) if os.path.exists(VO) else []
+PLACE=json.load(open(os.path.dirname(os.path.abspath(__file__))+os.environ.get('VPLACE','/vo_place.json'))) if os.path.exists(VO) else []
 HUMS='/mnt/project-files/winter-warm-2/audio/hums.mp3'
 OUT=sys.argv[1]
 ins=[];fl=[];labels=[]
