@@ -8,6 +8,7 @@ for i,x in enumerate(sorted(glob.glob(NEW+'/*.mp4'))): FILES['N%02d'%(i+1)]=x
 for i in range(9): FILES['T%d'%(i+1)]='/home/user/vaynah/thx/t%d.mp4'%(i+1)
 FILES['ENDCARD']='/home/user/vaynah/endcard2.mp4'
 FILES['INTERVIEW']=os.environ.get('VAY_INTERVIEW','/home/user/vaynah/interview.mp4')
+FILES['INTERVIEW_EN']='/home/user/vaynah/interview_en.mp4'   # original English interview (her own voice)
 DW,DH=1080,1920
 _fc={}
 def SRCFPS(clip):

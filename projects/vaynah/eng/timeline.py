@@ -1,5 +1,8 @@
 # Vaynah Norway v2 timeline: both footage folders (فاينا نورواي + new Samsung set N01..N34) + 9 kids' thanks (T1..T9).
 # Shots are laid end to end with a cursor; M holds named marks used by the VO placement and the SFX cues.
+import os
+VLANG=os.environ.get('VLANG','no')
+IVC='INTERVIEW_EN' if VLANG=='en' else 'INTERVIEW'
 LIVE=[]; S=[]; M={}
 _c=[0.0]
 def add(dur,**d):
@@ -71,11 +74,11 @@ mark('thx1')
 thanks('T2',tin=B); thanks('T5',tin=W)
 # ---------- 4. INTERVIEW (audio runs continuously from INTERVIEW_AT) ----------
 mark('interview'); INTERVIEW_AT=M['interview']
-add(10.6, clip='INTERVIEW',a=0.0,b=10.6,look='mid',z=[(0,1.0),(1,1.06)],tin=B,label='interview A')
+add(10.6, clip=IVC,a=0.0,b=10.6,look='mid',z=[(0,1.0),(1,1.06)],tin=B,label='interview A')
 add(4.0,  clip='N05',a=0.6,b=4.6,look='mid',z=[(0,1.04),(1,1.12)],label='cutaway: she dresses the boy')
-add(7.0,  clip='INTERVIEW',a=14.6,b=21.6,look='mid',z=[(0,1.06),(1,1.10)],label='interview B')
+add(7.0,  clip=IVC,a=14.6,b=21.6,look='mid',z=[(0,1.06),(1,1.10)],label='interview B')
 add(3.3,  clip='N09',a=0.0,b=3.3,look='mid',z=[(0,1.04),(1,1.12)],label='cutaway: she zips the girl')
-add(9.667,clip='INTERVIEW',a=24.9,b=34.567,look='mid',z=[(0,1.06),(1,1.12)],label='interview C')
+add(13.5 if VLANG=='en' else 9.667,clip=IVC,a=24.9,b=38.4 if VLANG=='en' else 34.567,look='mid',z=[(0,1.06),(1,1.12)],label='interview C')
 thanks('T6',tin=B)
 # ---------- 5. TENT TO TENT (no VO: steps, wind, hums) ----------
 mark('delivery')
@@ -135,3 +138,5 @@ END=round(_c[0],3)
 # VO line -> video time
 VO_AT={1:M['open']+3.2, 2:M['cold']+0.6, 3:M['arrival']+7.2, 4:M['stopmo']+0.2, 5:M['laying']+1.0,
        6:M['vo6']+0.3, 7:M['beforeafter']+0.2, 8:M['vo8']+0.1}
+if VLANG=='en':   # English lines run longer: open earlier so none overlaps the next line or a kid's voice
+    VO_AT[1]=M['open']+2.6; VO_AT[2]=M['cold']+0.9; VO_AT[6]=M['vo6']

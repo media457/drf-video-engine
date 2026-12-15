@@ -48,6 +48,50 @@ IV = [(0.06, 2.68, "People Everywhere Love The Winter."),
       (25.10, 28.16, "85 Children, 85 Sets Of Winter Clothes."),
       (28.60, 30.92, "This Is Not Just A Charity Project,"),
       (31.86, 34.22, "It Is A Message Of Solidarity And Peace.")]
+
+if os.environ.get('VLANG') == 'en':   # English VO + her original English interview: timings from the English audio
+    VO = {
+     1: [(0.08, 2.72, "Here, Winter Doesn't Come As A Guest …", "Winter"),
+         (3.20, 4.76, "It Moves Into The Tents,", "Tents,"),
+         (5.17, 7.52, "And Knocks On The Hearts Of The Little Ones.", "Hearts")],
+     2: [(0.02, 2.65, "Small Feet That Have Grown Used To The Cold.", "Cold."),
+         (3.25, 5.66, "Small Bodies Waiting For A Little Warmth.", "Warmth."),
+         (6.44, 7.69, "They Didn't Ask For Much:", None),
+         (8.19, 10.27, "Clothes To Shield Them From The Night,", "Night,"),
+         (10.75, 12.96, "And Shoes To Carry Them To The Morning.", "Morning.")],
+     3: [(0.09, 1.36, "From Hearts In Norway …", "Norway"),
+         (2.10, 4.77, "Far From This Place, Yet Close To The Pain …", "Pain"),
+         (5.44, 6.39, "Came The Warmth.", "Warmth.")],
+     4: [(0.06, 2.56, "Piece By Piece, Chosen With Care …", "Care"),
+         (3.24, 5.05, "Because Behind Every Size,", None),
+         (5.36, 6.83, "A Child Is Waiting.", "Child")],
+     5: [(0.07, 1.90, "Hands That Know No Fatigue,", "Hands"),
+         (2.23, 4.47, "Because The Cold Knows No Mercy.", "Mercy."),
+         (5.23, 7.88, "Soon The Whole Warehouse Was Filled With Warmth …", "Warmth"),
+         (8.44, 10.20, "Ready To Meet The Little Ones.", None)],
+     6: [(0.05, 2.19, "Then Came The Day They Had Waited For.", "Day"),
+         (2.85, 4.26, "It Wasn't Just Clothes.", None),
+         (4.73, 6.68, "It Was Warmth They Could Wear,", "Warmth"),
+         (7.05, 8.50, "Dignity Preserved,", "Dignity"),
+         (8.81, 10.95, "And Joy That Reached Their Faces", "Joy"),
+         (10.95, 13.14, "Before The Warmth Reached Their Bodies.", None)],
+     7: [(0.07, 1.97, "This Is What The Difference Looks Like …", "Difference"),
+         (2.58, 4.69, "When Warmth Arrives In Time.", "Time.")],
+     8: [(0.09, 2.43, "From Norway To The Little Ones Of Gaza …", "Gaza"),
+         (3.01, 4.50, "Thank You To Every Hand", "Thank"),
+         (4.50, 6.32, "That Made This Warmth Possible.", "Warmth")],
+    }
+    IV = [(0.39, 3.14, "People Everywhere In The World Love The Winter Season."),
+          (3.69, 5.47, "But In Gaza, After The War,"),
+          (5.86, 8.92, "With The Displaced Living In Tents, We Don't Like It."),
+          (9.54, 14.11, "Because Winter Brings Suffering And Death."),
+          (14.76, 18.58, "But In This Moment, Through Vaynah Norway, We Don't Forget Our Children."),
+          (19.30, 21.96, "We Reach Out With Goodness To Give Warmth"),
+          (22.50, 24.78, "To Our Children In Gaza,"),
+          (25.38, 28.00, "Through Our Winter Clothes Project:"),
+          (28.68, 31.70, "85 People, 85 Winter Outfits."),
+          (32.51, 35.40, "This Project Is Not Just A Charitable Project,"),
+          (35.79, 37.87, "It Is A Message Of Solidarity And Peace.")]
 THX = {'T4': ("I'm So Happy!", "Happy!")}
 lines = []
 def words(text, kw, t0, t1, calm=False):
@@ -79,6 +123,6 @@ for i in range(1, len(lines)):
 for i in range(len(lines) - 1):
     if lines[i + 1]['t0'] - lines[i]['t1'] < 0.6: lines[i]['t1'] = round(lines[i + 1]['t0'] - 0.38, 3)
 end_card = [d for d in S if d['clip'] == 'ENDCARD'][0]['start']
-json.dump(dict(endt=end_card, lines=lines), open(os.path.join(os.path.dirname(__file__), 'captions_en.json'), 'w'), ensure_ascii=False, indent=1)
+json.dump(dict(endt=end_card, lines=lines), open(os.path.join(os.path.dirname(__file__), 'captions_envo.json' if os.environ.get('VLANG') == 'en' else 'captions_en.json'), 'w'), ensure_ascii=False, indent=1)
 print(len(lines), 'lines; end card at', end_card)
 for L in lines: print(L['t0'], L['t1'], L['style'], ' '.join(w['w'] + ('*' if w['k'] else '') for w in L['words']))

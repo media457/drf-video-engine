@@ -11,7 +11,7 @@ def F(n):
     g=glob.glob(SFX+'**/'+n,recursive=True)
     if not g: raise SystemExit('missing sfx '+n)
     return g[0]
-VO=WORK+'/vo/vo%d.wav'; HUMS='/mnt/project-files/winter-warm-2/audio/hums.mp3'
+VO=WORK+('/voen' if os.environ.get('VLANG')=='en' else '/vo')+'/vo%d.wav'; HUMS='/mnt/project-files/winter-warm-2/audio/hums.mp3'
 OUT=os.environ.get('OUT',WORK+'/out/mix.wav')
 ins=[];fl=[];labels=[]
 def add(path,at,vol,ss=None,dur=None,extra=''):
@@ -26,15 +26,15 @@ def vdur(p): return float(subprocess.run(['ffprobe','-v','error','-show_entries'
 speech=[]
 for k,at in VO_AT.items():
     d=vdur(VO%k); add(VO%k,at,1.0,extra='afade=t=in:d=0.01'); speech.append((at,at+d))
-IV=FILES['INTERVIEW']; ivd=vdur(IV)
-add(IV,INTERVIEW_AT,1.0,dur=ivd,extra='highpass=f=70,afade=t=in:d=0.15,afade=t=out:st=%.2f:d=0.3'%(ivd-0.3)); speech.append((INTERVIEW_AT,INTERVIEW_AT+ivd))
+IV=FILES['INTERVIEW_EN' if os.environ.get('VLANG')=='en' else 'INTERVIEW']; ivd=vdur(IV)
+add(IV,INTERVIEW_AT,0.5 if os.environ.get('VLANG')=='en' else 1.0,dur=ivd,extra='highpass=f=70,afade=t=in:d=0.15,afade=t=out:st=%.2f:d=0.3'%(ivd-0.3)); speech.append((INTERVIEW_AT,INTERVIEW_AT+ivd))
 THX_GAIN={'T9':2.2,'T2':1.3,'T4':1.3,'T3':1.15}
 for clip,a,b,at,g in LIVE:
     add(FILES[clip],at,1.6*THX_GAIN.get(clip,1.0)*10**(g/20),ss=a,dur=b-a,extra='highpass=f=90,equalizer=f=3200:t=q:w=1.2:g=4,equalizer=f=250:t=q:w=1:g=-2,acompressor=threshold=0.1:ratio=3:attack=5:release=80,afade=t=in:d=0.03,afade=t=out:st=%.2f:d=0.08'%(b-a-0.08))
     speech.append((at,at+b-a))
 # ---- natural ambience of real-time shots (room tone, rustle, steps), low and under everything ----
 for d in S:
-    if d['clip'] in ('INTERVIEW','ENDCARD') or d.get('raw') or d.get('mute') or 'live' in d or d.get('tl') or d.get('step') or d.get('ramp') or d.get('hold'): continue
+    if d['clip'] in ('INTERVIEW','INTERVIEW_EN','ENDCARD') or d.get('raw') or d.get('mute') or 'live' in d or d.get('tl') or d.get('step') or d.get('ramp') or d.get('hold'): continue
     sp=(d['b']-d['a'])/d['dur']
     if abs(sp-1)>0.06: continue
     add(FILES[d['clip']],d['start'],0.26,ss=d['a'],dur=d['dur'],extra='highpass=f=90,lowpass=f=9000,afftdn=nf=-30,afade=t=in:d=0.15,afade=t=out:st=%.2f:d=0.2'%max(d['dur']-0.2,0))
