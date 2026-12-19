@@ -143,12 +143,13 @@ def _load(p):
     return fr
 PLATES=_load(os.environ.get('INTRO_PLATE',WK+'/intro/plate_lite.mp4'))
 SHIFT=float(os.environ.get('PLATE_SHIFT','0.22'))
-PS=float(os.environ.get('PLATE_SCALE','0.72')); PTOP=float(os.environ.get('PLATE_TOP','-0.14'))
+PS=float(os.environ.get('PLATE_SCALE','1.0')); PTOP=float(os.environ.get('PLATE_TOP','-0.14'))
 _pw,_ph=int(W*PS),int(H*PS); _px=(W-_pw)//2; _py=int(PTOP*H)
 _fx=np.ones((_ph,_pw),np.float32); _k=int(120*SC)
 _fx[:, :_k]*=np.linspace(0,1,_k)[None,:]; _fx[:,-_k:]*=np.linspace(1,0,_k)[None,:]
 _yy=np.arange(_ph)/_ph; _fx*=np.clip((0.97-_yy)/0.22,0,1)[:,None]**1.4   # plate dissolves into the navy title zone
 def plate(t):
+    if PS>=0.999: return PLATES[min(int(round(t*FPS)),len(PLATES)-1)].astype(np.float32)
     f=PLATES[min(int(round(t*FPS)),len(PLATES)-1)].astype(np.float32)
     back=cv2.GaussianBlur(cv2.resize(f,(int(W*1.25),int(H*1.25)))[int(H*0.05):int(H*0.05)+H,int(W*0.125):int(W*0.125)+W],(0,0),30*SC)*0.62+np.array([16,27,56],np.float32)*0.18
     fr_=cv2.resize(f,(_pw,_ph),interpolation=cv2.INTER_AREA)
@@ -161,7 +162,7 @@ GNAVY=np.array([14,36,104],np.float32)                      # glow navy, leaning
 RING_IN=bez(0.16,1.0,0.30,1.0)                               # expo-out: rings burst out fast, then glide into place
 RINGS=((330,26,0.6,0.0,1.0,0.10),(450,34,-0.45,1.9,0.85,0.22),(600,44,0.32,3.3,0.70,0.34),(780,58,-0.25,0.8,0.55,0.46))
 def background(t):
-    zs=1+0.05*ss(t/DUR)                                       # gentle push (the plate already moves)
+    zs=1+0.0*ss(t/DUR)                                       # gentle push (the plate already moves)
     FX,FY=540*SC,0.18*H
     bg=cv2.warpAffine(plate(t),np.float32([[zs,0,FX*(1-zs)],[0,zs,FY*(1-zs)]]),(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)
     land=t-T_LAND

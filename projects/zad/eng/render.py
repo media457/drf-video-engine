@@ -2,6 +2,7 @@
 # freeze cut-out, split x3, grid multiply, whip / spin / zoom-through transitions, kinetic labels + counter.
 import sys,os,math,subprocess,numpy as np,cv2
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from hebblur import heb_blur
 from look import grade,lerp_look,shot_stats,LOOK,W,H
 from prep import prep,key_of,retime_of,DW,DH
 from PIL import Image,ImageDraw,ImageFont
@@ -124,6 +125,7 @@ class Shot:
         if s.subs: return s.split_frame(t,i)
         fi,_=s.src_index(t); fi=min(fi,s.R.n-1)
         img=s.R.get(fi)
+        if d.get('heb'): img=heb_blur(img,SCL)
         if d.get('ramp'):   # 180-degree shutter from the 120 fps master: real motion blur where the ramp runs fast
             fn,_=s.src_index(min(t+1/FPS,d['dur'])); k=int(abs(fn-fi)*0.5)//2
             if k>=1:

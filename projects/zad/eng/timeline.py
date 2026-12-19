@@ -9,7 +9,7 @@ def add(start,end,film=True,**d):
     d['start']=round(start+o,3); d['dur']=round(end-start,3); S.append(d)
 P='IMG_'
 # ---------- INTRO PLATE (0-5 s): child waiting, slow motion; the D.R.F intro is laid on it later ----------
-add(0.0,5.0,film=False,clip=P+'8450',a=0.0,b=0.75,look='ice',z=[(0,1.06),(1,1.0)],fx=[(0,0.5)],fy=[(0,0.5)],label='INTRO plate: boy waits by the tent (slow-mo, parallax)')
+add(0.0,5.0,film=False,clip=P+'8450',a=0.0,b=0.75,look='ice',z=[(0,1.24),(1,1.32)],fx=[(0,0.46)],fy=[(0,0.66)],label='INTRO plate: boy waits by the tent (slow-mo, parallax)')
 # ---------- ACT 1: the wait (cold) ----------
 add(0.00,2.40, clip=P+'8435',a=0.0,b=1.9,look='ice',z=[(0,1.0),(1,1.10)],roll=[(0,-1.2),(1,0.4)],tin={'type':'dissolve','dur':0.5},label='S1 closed tent flap')
 add(2.40,4.60, clip=P+'8426',a=0.0,b=1.5,look='ice',z=[(0,1.18),(1,1.04)],yaw=[(0,4),(1,-2)],reveal={'dur':0.95,'col':(200,218,255)},label='S2 grandma waits (cold light reveal + parallax)')
@@ -19,14 +19,14 @@ add(10.00,12.60,clip=P+'8452',a=0.0,b=0.65,look='ice',z=[(0,1.05),(1,1.22)],fy=[
 # 12.60-13.10 black + total silence
 # ---------- ACT 2: the provisions ----------
 add(13.10,16.70,clip=P+'8262',a=0.0,b=3.3,ramp=[(0,0),(0.66,0.36),(0.80,0.66),(1,0.97)],mfps=120,look='mid',z=[(0,1.14),(0.66,1.18),(0.80,1.0),(1,1.04)],roll=[(0,4),(0.66,2),(0.8,0),(1,0)],yaw=[(0,-4),(0.66,-2),(0.8,0)],fade_in=0.2,label='S5 banner -> zoom-out snap (strong ramp)')
-add(16.70,18.00,clip=P+'8257',a=0.0,b=1.04,look='mid',z=[(0,1.10),(1,1.16)],yaw=[(0,3),(1,-2)],tin={'type':'whip','dur':0.26,'dir':1},label='S6 roll on the items')
+add(16.70,18.00,clip=P+'8257',a=0.0,b=1.04,heb=True,look='mid',z=[(0,1.10),(1,1.16)],yaw=[(0,3),(1,-2)],tin={'type':'whip','dur':0.26,'dir':1},label='S6 roll on the items')
 add(18.00,19.20,clip=P+'8257',a=1.6,b=3.2,look='mid',z=[(0,1.06),(1,1.14)],roll=[(0,0),(1,-6)],label='S7 roll continues into spin')
 add(19.20,21.40,clip=P+'8260',a=0.0,b=6.0,tl=2.7,stab=True,key='tl8260',look='mid',z=[(0,1.08),(1,1.12)],yaw=[(0,-3),(1,3)],tin={'type':'spin','dur':0.40},label='S8 hyperlapse along the items')
 SM=[0.3,3.5,7.5,11.2,15.9,23.4,29.6,32.7,39.5,50.7]
 smk=[];tt=0.0
 for k,v in enumerate(SM):
     smk.append((tt,v)); tt+=0.30
-add(21.40,24.60,clip=P+'8314',a=0.0,b=51.5,tmap=smk,step=True,look='mid',z=[(0,2.0),(0.10,2.0),(0.40,1.6),(0.75,1.25),(0.92,1.15),(1,1.2)],fy=[(0,0.43),(1,0.42)],fx=[(0,0.55),(1,0.5)],tin={'type':'whip','dur':0.26,'dir':1},label='S9 stop-motion parcel build')
+add(21.40,24.60,clip=P+'8314',a=0.0,b=51.5,heb=True,tmap=smk,step=True,look='mid',z=[(0,2.0),(0.10,2.0),(0.40,1.6),(0.75,1.25),(0.92,1.15),(1,1.2)],fy=[(0,0.43),(1,0.42)],fx=[(0,0.55),(1,0.5)],tin={'type':'whip','dur':0.26,'dir':1},label='S9 stop-motion parcel build')
 add(24.60,26.30,clip='copy_9ABD051',a=0.0,b=10.0,tl=6.0,key='tl9abd',look='mid',z=[(0,1.04),(1,1.12)],roll=[(0,-3),(1,2)],tin={'type':'zoom','dur':0.34},label='S10 TL team fills the rows')
 add(26.30,27.70,clip=P+'8334',a=7.6,b=8.6,look='mid',z=[(0,1.06),(1,1.12)],roll=[(0,-3),(1,0)],label='S11 places the item')
 add(27.70,29.20,clip=P+'8334',a=1.2,b=2.2,look='mid',z=[(0,1.06),(1,1.12)],yaw=[(0,3),(1,-2)],label='S12 another hand completes')
