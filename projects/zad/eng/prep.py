@@ -11,7 +11,7 @@ def prep(key,clip,a,b,tl=1,stab=False,fps=30,retime=None,mfps=120):
     if os.path.exists(out): return out
     tmp=out+'.tmp.mp4'
     sc=f"scale={DW}:{DH}:force_original_aspect_ratio=increase:flags=lanczos,crop={DW}:{DH}"
-    pad=0 if tl>1 else 0.5      # tail padding: renderer maps 1 output frame -> 1 prep frame, never runs short
+    pad=0 if tl>1 else (0.12 if (retime and retime[0]=='const' and retime[1]<1.0) else 0.5)      # tail padding: renderer maps 1 output frame -> 1 prep frame, never runs short
     pre=['ffmpeg','-nostdin','-v','error','-y','-ss',str(max(a-0.0,0)),'-to',str(b+pad),'-i',FILES[clip]]
     st=''
     if stab:
