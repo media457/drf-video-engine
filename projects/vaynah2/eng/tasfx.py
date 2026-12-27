@@ -7,9 +7,8 @@ from PIL import Image, ImageDraw, ImageFont
 MATTE=os.environ.get('TAS_MATTE','/home/user/vay3/tas/matte.mkv'); M0=0.40; MF=60
 FONT='/home/user/vaynah/fonts/Anton.ttf'
 # (source start, source end, word)  times in Tasneem's original clip
-WORDS=[(0.75,3.05,'WARMTH'),(3.30,6.85,'HUMAN RIGHT'),(7.20,9.45,'HELPING HAND'),(9.95,14.0,'24 DECEMBER'),
-       (14.5,18.3,'DISPLACED'),(18.7,22.2,'WINTER'),(27.2,29.7,'NORTH GAZA'),(30.0,33.0,'RELIEF'),(33.0,36.2,'SMILES'),
-       (40.4,42.95,'VAYNAH NORWAY'),(43.2,45.55,'BE A PARTNER')]
+WORDS=[(0.75,6.85,'WARMTH'),(14.5,20.3,'WINTER'),(27.0,31.4,'NORTH GAZA'),(31.9,35.85,'100 CHILDREN'),
+       (40.45,45.2,'VAYNAH NORWAY')]          # v2 (fdel: too much): five calm words, long holds
 def cl(x,a=0.,b=1.): return min(max(x,a),b)
 def eout(x,p=3): x=cl(x); return 1-(1-x)**p
 def back(x,k=1.6): x=cl(x)-1; return x*x*((k+1)*x+k)+1
@@ -29,17 +28,17 @@ _m=None; _spr={}
 # Layout: one huge condensed word across the top of the frame, BEHIND her head (sky and tent top), so her head
 # and shoulders cut into it; the banner name below stays clear. Ivory letters with a deep green keyline read on
 # the sky, the white tent and the dark banner top alike.
-IVORY=np.array([252,250,242],np.float32); GREEN=np.array([18,84,52],np.float32); LGREEN=np.array([92,214,140],np.float32)
+IVORY=np.array([246,244,236],np.float32); GREEN=np.array([30,60,46],np.float32); LGREEN=np.array([92,214,140],np.float32)
 BASE=0.212
 def layout(word,W,H):
     if word in _spr: return _spr[word]
-    maxw=0.92*W; size=int(W*0.30)
+    maxw=0.80*W; size=int(W*0.205)
     while True:
         f=ImageFont.truetype(FONT,size); tr=0.035*size
         tw=sum(f.getlength(c) for c in word)+tr*(len(word)-1)
         if tw<=maxw or size<40: break
         size-=3
-    sw=max(2,int(size*0.045)); asc,desc=f.getmetrics(); x=W*0.5-tw/2; out=[]; base=BASE*H
+    sw=max(1,int(size*0.018)); asc,desc=f.getmetrics(); x=W*0.5-tw/2; out=[]; base=BASE*H
     for i,ch in enumerate(word):
         w=f.getlength(ch)
         if ch!=' ':
@@ -64,9 +63,9 @@ def apply(img,src_t):
         Ly=layout(word,W,H); size=Ly['size']; base=Ly['base']; lt=src_t-t0; ot=src_t-t1
         clipb=int(base+size*0.07)
         for c in Ly['L']:
-            j=c['i']; u=(lt-0.028*j)/0.45; v=(ot-0.02*j)/0.30 if ot>0 else -1
+            j=c['i']; u=(lt-0.035*j)/0.7; v=(ot-0.025*j)/0.45 if ot>0 else -1
             if u<=0 or v>=1: continue
-            rise=(1-back(u))*size*0.95; lift=eout(v,2)*size*0.6 if v>0 else 0
+            rise=(1-eout(u,3))*size*0.8; lift=eout(v,2)*size*0.45 if v>0 else 0
             op=cl(u*3)*(1-cl(v)); y=int(c['y0']+rise-lift); x=int(c['x'])
             h,w=c['fill'].shape; ye_lim=clipb if u<1 else H
             ys,ye=max(y,0),min(y+h,H,ye_lim); xs,xe=max(x,0),min(x+w,W)
@@ -76,13 +75,13 @@ def apply(img,src_t):
         su=eout(lt/0.6); se=eout(ot/0.35) if ot>0 else 0      # light-green line sweeps in under the word
         if su>0 and se<1:
             x0,x1=Ly['x0'],Ly['x1']; xa=int(x0+(x1-x0)*se); xb=int(x0+(x1-x0)*su); yy=int(base+size*0.09)
-            if xb>xa: col[yy:yy+max(3,int(size*0.035)),xa:xb]=1.0
+            if xb>xa: col[yy:yy+max(2,int(size*0.022)),xa:xb]=0.8
     if stl.max()<0.003 and col.max()<0.003: return img
     f=img.astype(np.float32)
-    sh=cv2.resize(cv2.GaussianBlur(cv2.resize(stl,(W//4,H//4)),(0,0),3),(W,H))[...,None]*0.30
+    sh=cv2.resize(cv2.GaussianBlur(cv2.resize(stl,(W//4,H//4)),(0,0),3),(W,H))[...,None]*0.18
     f=f*(1-sh)                                                   # soft shadow on the tent behind the letters
-    S_=stl[...,None]; f=f*(1-S_)+GREEN*S_
-    F_=fl[...,None]; f=f*(1-F_)+IVORY*F_
+    S_=stl[...,None]*0.55; f=f*(1-S_)+GREEN*S_
+    F_=fl[...,None]*0.9; f=f*(1-F_)+IVORY*F_
     C=col[...,None]; f=f*(1-C)+LGREEN*C
     out=f*(1-a)+img.astype(np.float32)*a                         # Tasneem stays in front
     return np.clip(out,0,255).astype(np.uint8)

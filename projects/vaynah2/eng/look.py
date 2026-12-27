@@ -7,10 +7,10 @@ _rng=np.random.default_rng(7)
 GRAIN=[_rng.normal(0,1,(H,W,1)).astype(np.float32) for _ in range(6)]
 # sat, wb multiplier, soft-S strength, shadow tint, highlight tint
 LOOK={
- 'cold':dict(lift=0.02,sat=0.80,wb=np.array([0.965,1.0,1.04]),con=0.22,sh=np.array([-0.010,0.000,0.012]),hi=np.array([0,0,0.0])),
+ 'cold':dict(lift=0.01,sat=0.82,wb=np.array([0.965,1.0,1.04]),con=0.22,sh=np.array([-0.010,0.000,0.012]),hi=np.array([0,0,0.0])),
  'bomb':dict(lift=0.0,sat=0.62,wb=np.array([0.98,1.0,1.02]),con=0.28,sh=np.array([-0.006,-0.002,0.006]),hi=np.array([0,0,0.0])),
- 'mid': dict(lift=0.045,sat=0.92,wb=np.array([1.0,1.0,1.0]),con=0.20,sh=np.array([-0.004,0,0.004]),hi=np.array([0.004,0.002,-0.004])),
- 'warm':dict(lift=0.06,sat=1.00,wb=np.array([1.035,1.0,0.955]),con=0.18,sh=np.array([0,0,0.0]),hi=np.array([0.012,0.006,-0.010])),
+ 'mid': dict(lift=0.022,sat=0.94,wb=np.array([1.0,1.0,1.0]),con=0.20,sh=np.array([-0.004,0,0.004]),hi=np.array([0.004,0.002,-0.004])),
+ 'warm':dict(lift=0.03,sat=0.98,wb=np.array([1.035,1.0,0.955]),con=0.18,sh=np.array([0,0,0.0]),hi=np.array([0.012,0.006,-0.010])),
 }
 def lerp_look(a,b,u):
     A,B=LOOK[a],LOOK[b]; return {k:A[k]*(1-u)+B[k]*u for k in A}
@@ -42,6 +42,10 @@ def grade(rgb8,look,corr,gain,i=0,bloom=0.0,extra_gain=1.0):
     skin=np.clip(1-np.abs(((h-25+180)%360)-180)/25,0,1)*np.clip(S*3,0,1)
     mul=lk['sat']+(1-S)*0.10
     mul=(mul*(1-skin*0.5)+skin*0.5*max(float(lk['sat']),0.95)).astype(np.float32)
+    # v2 (fdel: fix the colours): tame the electric-blue tarp and the cyan sky so the faces lead the frame
+    blue=np.clip(1-np.abs(h-218)/28,0,1)*np.clip((S-0.35)*2.5,0,1)
+    mul=(mul*(1-0.32*blue)).astype(np.float32)
+    hsv[...,2]=hsv[...,2]*(1-0.06*blue)
     hsv[...,1]=np.clip(S*mul,0,1); f=cv2.cvtColor(hsv,cv2.COLOR_HSV2RGB)
     if bloom>0:
         hl=np.clip(f-0.7,0,1); b=cv2.GaussianBlur(hl,(0,0),28)

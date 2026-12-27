@@ -5,16 +5,17 @@ import json, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'eng'))
 from timeline import VO_AT, TAS_AT, TAS_A, S, END
 VO = {
- 1: [(0.09, 2.76, "In The North Of Gaza, Winter Doesn't Knock …", "Winter"), (3.36, 5.56, "It Comes Through The Walls Of A Tent.", "Tent.")],
- 2: [(0.12, 2.41, "Here, Children Wait In The Cold …", "Cold"), (2.75, 4.94, "In Clothes Too Thin For The Season.", "Thin")],
- 3: [(0.12, 2.67, "From Norway, Vaynah Sent Warmth.", "Warmth."), (3.07, 5.32, "One Hundred Complete Winter Kits …", "Kits"),
-     (5.63, 7.24, "For One Hundred Children.", "Children.")],
- 4: [(0.09, 2.19, "Every Kit Was Laid Out By Hand.", "Hand."), (2.81, 5.10, "Every Name Was Written Down With Care.", "Care.")],
- 5: [(0.09, 2.77, "Then Came The Moment That Matters Most.", "Moment")],
- 6: [(0.16, 2.38, "A Jacket, Closed Against The Wind.", "Wind."), (3.04, 5.93, "New Shoes, Tied One Knot At A Time.", "Shoes,")],
- 7: [(0.16, 3.28, "No Child Was Left Behind. Not One.", "Child")],
- 8: [(0.12, 3.32, "One Hundred Children, Warm Tonight.", "Warm")],
- 9: [(0.12, 1.84, "Thank You, Vaynah Norway.", "Vaynah"), (2.24, 4.28, "Your Kindness Reached Gaza.", "Gaza.")],
+ 1: [(0.09, 3.28, "In North Gaza, Winter Doesn't Knock On The Door.", "Winter"), (3.77, 6.11, "It Comes In Through The Walls Of A Tent.", "Tent.")],
+ 2: [(0.12, 1.74, "Children Wait In The Cold,", "Cold,"), (1.98, 4.40, "In Clothes Far Too Thin For The Season.", "Thin")],
+ 3: [(0.25, 3.34, "But This Winter, Warmth Came From Far Away.", "Warmth"), (3.77, 6.43, "From Norway, From The People Of Vaynah.", "Vaynah.")],
+ 4: [(0.09, 2.25, "Every Piece Was Sorted By Hand.", "Hand."), (2.68, 5.29, "Every Kit Was Built, Piece By Piece,", "Piece"), (5.47, 7.89, "From Warm Clothes To New Shoes.", "Shoes.")],
+ 5: [(0.12, 2.38, "One Hundred Complete Winter Kits …", "Kits"), (2.65, 4.29, "For One Hundred Children.", "Children.")],
+ 6: [(0.09, 1.80, "Every Name Was Written Down,", "Name"), (2.14, 4.36, "So That No Child Would Be Missed.", "Child")],
+ 7: [(0.09, 2.77, "Then Came The Moment That Matters Most.", "Moment")],
+ 8: [(0.16, 2.38, "A Jacket, Closed Against The Wind.", "Wind."), (3.04, 5.93, "New Shoes, Tied One Knot At A Time.", "Shoes,")],
+ 9: [(0.16, 3.28, "No Child Was Left Behind. Not One.", "Child")],
+ 10: [(0.12, 3.32, "One Hundred Children, Warm Tonight.", "Warm")],
+ 11: [(0.12, 1.84, "Thank You, Vaynah Norway.", "Vaynah"), (2.24, 4.28, "Your Kindness Reached Gaza.", "Gaza.")],
 }
 TAS = [(0.66, 3.04, "Because We Believe That Warmth Is A Human Right,"),
        (3.42, 6.88, "And A Helping Hand In Times Of Hardship"),
@@ -33,7 +34,7 @@ TAS = [(0.66, 3.04, "Because We Believe That Warmth Is A Human Right,"),
 THX = {'IMG_7874': "Thank You, Vaynah! I Love You!", 'IMG_7875': "Thank You, Vaynah!", 'IMG_7869': "Thank You, Vaynah!",
        'IMG_7918': "Thank You, Vaynah!", 'IMG_7894': "We Love You So Much, Vaynah! Thank You!", 'IMG_7924': "Thank You, Vaynah!",
        'IMG_7916': "Thank You, Vaynah!", 'IMG_7919': "God Bless You!", 'IMG_7921': "We Love You So Much, Vaynah!",
-       'IMG_7879': "Thank You, Vaynah!", 'IMG_7901': "God Bless You!", 'IMG_7893': "God Bless You, Vaynah!",
+       'IMG_7879': "Thank You, Vaynah!", 'IMG_7912': "Thank You, Vaynah!", 'IMG_7901': "God Bless You!", 'IMG_7893': "God Bless You, Vaynah!",
        'IMG_7904': "Thank You, Vaynah!", 'IMG_7930': "Thank You!", 'IMG_7911': "Thank You, Vaynah!"}
 def words(t0, t1, text, key=None, reveal=0.55):
     ws = text.split(); tot = sum(len(w) for w in ws) or 1; span = min((t1 - t0) * reveal, 0.11 * len(ws) + 0.3)

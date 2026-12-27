@@ -1,8 +1,9 @@
 # prep.py (Vaynah; quality pipeline from Bisan): per-shot 1080x1920 near-lossless intermediates: trim, temporal denoise, time-lapse, stabilisation
 import subprocess,os,glob,sys,json
 ROOT=os.environ.get('VAY_FOOTAGE','/mnt/user-data/uploads/بركس-20261209T110546Z-1-001/فاينا')
+WH=ROOT+' نورواي/بركس'
 FILES={}
-for x in sorted(glob.glob(ROOT+'/**/*.*',recursive=True)): FILES.setdefault(os.path.basename(x).rsplit('.',1)[0],x)
+for x in sorted(glob.glob(ROOT+'/**/*.*',recursive=True))+sorted(glob.glob(WH+'/**/*.*',recursive=True)): FILES.setdefault(os.path.basename(x).rsplit('.',1)[0],x)
 FILES['REVEAL']='/home/user/vay3/src/REVEAL60.mp4'
 FILES['KITS']='/home/user/vay3/src/KITS60.mp4'
 FILES['TAS']=ROOT+'/كلمة تسنيم/IMG_7865.mp4'

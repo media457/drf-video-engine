@@ -6,7 +6,7 @@ from prep import FILES
 WORK=os.environ.get('VAY_WORK','/home/user/vay3')
 TAIL=float(os.environ.get('TAIL','7.0'))       # end card length
 TOT=END+TAIL
-VO=WORK+'/vo/vo%d.mp3'; HUMS='/mnt/project-files/winter-warm-2/audio/hums.mp3'
+VO=WORK+'/vo2/vo%d.mp3'; HUMS='/mnt/project-files/winter-warm-2/audio/hums.mp3'
 OUT=os.environ.get('OUT',WORK+'/out/mix.wav')
 ins=[];fl=[];labels=[]
 def add(path,at,vol,ss=None,dur=None,extra=''):
@@ -36,37 +36,59 @@ for d in S:
     add(FILES[d['clip']],d['start'],0.24,ss=d['a'],dur=d['dur'],extra='highpass=f=90,lowpass=f=9000,afftdn=nf=-30,afade=t=in:d=0.15,afade=t=out:st=%.2f:d=0.2'%max(d['dur']-0.2,0))
 # ---- hums: from the camp to the end card, ducked under speech, out under Tasneem ----
 duck='+'.join(f'between(t,{a-0.15:.2f},{b+0.25:.2f})' for a,b in speech)
-add(HUMS,0,0.24,extra=f"aloop=loop=6:size=2e9,atrim=0:{TOT},volume='if({duck},0.40,1)':eval=frame,afade=t=in:st={M['camp']-1}:d=2.0,afade=t=out:st={TOT-3.0}:d=3.0")
-FS='/home/user/vaynah/fs/'; ES='/home/user/vaynah/es/'
-SFXG=float(os.environ.get('SFXG','0.75'))
-def sx(p,at,vol,**k): add(p,at,vol*SFXG,**k)
-def ev(p,on,pk,end,t,vol,fade=0.25):   # one event of a variations file, its peak on t
-    sx(FS+p,t-(pk-on),vol,ss=on,dur=end-on,extra='afade=t=in:d=0.02,afade=t=out:st=%.2f:d=%.2f'%(max(end-on-fade,0.01),fade))
+add(HUMS,0,0.18,extra=f"aloop=loop=6:size=2e9,atrim=0:{TOT},volume='if({duck},0.40,1)':eval=frame,afade=t=in:st={M['camp']-1}:d=2.0,afade=t=out:st={TOT-3.0}:d=3.0")
+# ---- SFX v2 (fdel 15:47: the old ones were bad): new Epidemic Sound set in /home/user/vay3/es, every cue on its picture
+# event, variants rotate, nothing repeats back to back, all kept under the voices.
+ES='/home/user/vay3/es/'
+SFXG=float(os.environ.get('SFXG','0.8'))
+def sx(p,at,vol,**k): add(ES+p,at,vol*SFXG,**k)
+def ev(p,on,pk,end,t,vol,fade=0.2):   # one event of a variations file, its peak on t
+    add(ES+p,t-(pk-on),vol*SFXG,ss=on,dur=end-on,extra='afade=t=in:d=0.02,afade=t=out:st=%.2f:d=%.2f'%(max(end-on-fade,0.01),fade))
 from itertools import cycle
-WH=cycle([('whooshA.mp3',0.12,1.16,3.3),('whooshB.mp3',5.0,6.2,8.6),('whooshA.mp3',9.55,10.52,12.8),
-          ('whooshB.mp3',0.08,1.3,3.8),('whooshA.mp3',4.8,5.8,8.1),('whooshB.mp3',9.9,10.92,13.4)])
-CA=cycle([('coldair.mp3',0.48,1.6,2.74),('coldair.mp3',4.55,5.32,6.68),('coldair.mp3',8.8,9.6,11.8),
-          ('coldair.mp3',17.3,18.28,20.5),('coldair.mp3',22.1,23.14,25.3)])
-# cold: tent-camp wind under the camp chapter
-sx(FS+'wind.mp3',M['camp']-0.5,0.30,ss=20,dur=M['prep']-M['camp']+1.5,extra='afade=t=in:d=1.5,afade=t=out:st=%.2f:d=2'%(M['prep']-M['camp']-0.5))
+WHIP=cycle([('dbl1.mp3',0.05,0.25,0.85),('dbl3.mp3',2.9,3.15,3.95),('dbl1.mp3',2.55,3.15,3.35),('dbl3.mp3',0.25,0.95,1.1),
+            ('dbl1.mp3',4.55,4.8,5.45),('dbl3.mp3',5.55,5.75,6.2)])
+AIR=cycle([('airy.mp3',0.45,1.3,2.4),('airy.mp3',4.35,4.85,5.7)])
+BOOMR=cycle([1.0,0.9,1.08,0.84,1.15])
+def boom(t,vol=0.30):
+    r=next(BOOMR); add(ES+'boom.mp3',t-0.04,vol*SFXG,dur=3.4,extra='asetrate=%d,aresample=48000,afade=t=out:st=2.2:d=1.2'%int(48000*r))
+# beds: cold wind over the hook, warehouse room tone, tent wind low under the camp
+sx('wind.mp3',0,0.34,ss=40,dur=M['warehouse']+1.0,extra='afade=t=in:d=1.2,afade=t=out:st=%.2f:d=1.5'%(M['warehouse']-0.5))
+sx('tent.mp3',0,0.18,ss=20,dur=M['warehouse']+1.0,extra='afade=t=in:d=1.5,afade=t=out:st=%.2f:d=1.5'%(M['warehouse']-0.5))
+wd=M['reveal']-M['warehouse']
+sx('wh.mp3',M['warehouse'],0.20,ss=10,dur=wd,extra='highpass=f=120,afade=t=in:d=1.0,afade=t=out:st=%.2f:d=1.5'%(wd-1.5))
+cd=M['tasneem']-M['camp']
+sx('tent.mp3',M['camp'],0.10,ss=80,dur=cd,extra='afade=t=in:d=1,afade=t=out:st=%.2f:d=1'%(cd-1))
 for d in S:
-    tin=d.get('tin',{}); t=d['start']; ty=tin.get('type')
+    tin=d.get('tin',{}); t=d['start']; ty=tin.get('type'); L=d.get('label','')
     if d['clip']=='ENDCARD':
-        sx(os.environ.get('OUTRO','/home/user/vaynah/es/outro_es.wav'),t,0.95/SFXG*SFXG); continue
-    if d.get('label','').startswith('THANKS'):   # thank-yous: only every other whip gets a soft air, the kids carry it
-        if ty and S.index(d)%2==0: ev(*next(CA),t,0.10)
+        add(os.environ.get('OUTRO','/home/user/vaynah/es/outro_es.wav'),t,0.95); continue
+    if L.startswith('THANKS'):
+        if ty and S.index(d)%3==0: ev(*next(AIR),t,0.08)
         continue
-    cold=t<M['prep']
-    if ty=='zoom':  ev(*('coldair.mp3',13.15,13.88,15.8),t,0.34)
-    elif ty=='leak': ev(*next(WH),t,0.28)
-    elif ty=='whip': ev(*next(WH),t,0.22)
-    elif ty=='blur': ev(*next(CA),t,0.18)
-    elif ty=='dissolve': ev(*(next(CA) if cold else next(WH)),t,0.16)
-# chapter weight: one low boom each, pitched apart
-for k,rate in (('camp',1.0),('tasneem',0.88),('dress',1.06),('thanks',1.12)):
-    sx(FS+'booms.mp3',M[k]-1.05,0.36,ss=0.0,dur=5.0,extra='asetrate=%d,aresample=48000,afade=t=out:st=3.5:d=1.5'%int(48000*rate))
-# warm swell into the group shot
-sx(FS+'riser.mp3',M['group']-5.1,0.40,ss=4.0,dur=6.9,extra='afade=t=in:d=1.0,afade=t=out:st=5.6:d=1.3')
+    if ty=='whip': ev(*next(WHIP),t,0.26)
+    elif ty in ('blur','dissolve'): ev(*next(AIR),t,0.20)
+    elif ty=='leak': ev('tonal.mp3',0.8,1.65,2.8,t,0.26)
+    elif ty=='zoom': ev('flyby.mp3',0.0,0.2,0.5,t,0.22); boom(t,0.22)
+    # foley on the picture
+    if d['clip']=='IMG_9330': sx('truck.mp3',t,0.40,ss=13.0,dur=d['dur']+1.0,extra='afade=t=in:d=0.6,afade=t=out:st=%.2f:d=1.0'%d['dur'])
+    if d['clip'] in ('IMG_9364',): ev('box.mp3',0.9,1.0,1.4,t+1.15,0.55,fade=0.1)
+    if d['clip'] in ('IMG_9318','IMG_9349'): sx('bag.mp3',t,0.22,ss=2.0+S.index(d)%3,dur=d['dur'],extra='afade=t=in:d=0.2,afade=t=out:st=%.2f:d=0.3'%(d['dur']-0.3))
+    if d['clip'] in ('IMG_9347','IMG_9453','IMG_9463','IMG_9476'): sx('bag.mp3',t,0.26,ss=6.0+S.index(d)%4,dur=d['dur'],extra='afade=t=in:d=0.2,afade=t=out:st=%.2f:d=0.3'%(d['dur']-0.3))
+    if d['clip'].startswith('IMG_942') or d['clip'].startswith('IMG_943'): ev('cloth.mp3',0.0,0.1,0.4,t+0.05,0.30,fade=0.1)
+    if d['clip']=='IMG_9509': [ev('cloth.mp3',0.45,0.55,0.95,t+k,0.28,fade=0.1) for k in (0.5,1.4,2.3,3.1)]
+    if L=='jacket zipped': ev('zip.mp3',0.4,0.55,0.8,t+1.6,0.45,fade=0.1)
+    if 'ties boy shoes' in L or L=='second shoe': sx('lace.mp3',t+0.3,0.30,ss=0.5,dur=min(3.2,d['dur']-0.4),extra='afade=t=out:st=2.6:d=0.6')
+    if L in ('girl shoes','boy shoes (after the logo)','wheelchair girl shoes'): ev('cloth.mp3',0.0,0.1,0.4,t+1.0,0.25,fade=0.1)
+# chapter weight
+for k in ('warehouse','reveal','tasneem','dress','group'): boom(M[k],0.26 if k!='reveal' else 0.20)
+# warm swell that blooms as the kits appear, and into the group shot
+sx('pad.mp3',M['reveal']+2.4-2.7,0.32,extra='afade=t=in:d=1.0,afade=t=out:st=3.5:d=1.0')
+sx('pad.mp3',M['group']-2.6,0.28,extra='asetrate=%d,aresample=48000,afade=t=in:d=1.2,afade=t=out:st=3.6:d=1.2'%int(48000*0.94))
+# Tasneem's big words: a soft air as each word rises
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))+'/../eng')
+import tasfx
+for w0,w1,w in tasfx.WORDS:
+    ev('flyby.mp3',0.0,0.2,0.5,TAS_AT+(w0-TAS_A)+0.25,0.07)
 n=len(labels)
 fc=';'.join(fl)+';'+''.join(labels)+f'amix=inputs={n}:normalize=0:dropout_transition=0,atrim=0:{TOT},alimiter=limit=0.95[m]'
 os.makedirs(os.path.dirname(OUT),exist_ok=True)
