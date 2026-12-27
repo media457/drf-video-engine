@@ -55,7 +55,7 @@ def boom(t,vol=0.30):
 sx('wind.mp3',0,0.34,ss=40,dur=M['warehouse']+1.0,extra='afade=t=in:d=1.2,afade=t=out:st=%.2f:d=1.5'%(M['warehouse']-0.5))
 sx('tent.mp3',0,0.18,ss=20,dur=M['warehouse']+1.0,extra='afade=t=in:d=1.5,afade=t=out:st=%.2f:d=1.5'%(M['warehouse']-0.5))
 wd=M['reveal']-M['warehouse']
-sx('wh.mp3',M['warehouse'],0.20,ss=10,dur=wd,extra='highpass=f=120,afade=t=in:d=1.0,afade=t=out:st=%.2f:d=1.5'%(wd-1.5))
+sx('wh.mp3',M['warehouse'],0.14,ss=10,dur=wd,extra='highpass=f=120,afade=t=in:d=1.0,afade=t=out:st=%.2f:d=1.5'%(wd-1.5))
 cd=M['tasneem']-M['camp']
 sx('tent.mp3',M['camp'],0.10,ss=80,dur=cd,extra='afade=t=in:d=1,afade=t=out:st=%.2f:d=1'%(cd-1))
 for d in S:
@@ -70,17 +70,18 @@ for d in S:
     elif ty=='leak': ev('tonal.mp3',0.8,1.65,2.8,t,0.26)
     elif ty=='zoom': ev('flyby.mp3',0.0,0.2,0.5,t,0.22); boom(t,0.22)
     # foley on the picture
-    if d['clip']=='IMG_9330': sx('truck.mp3',t,0.40,ss=13.0,dur=d['dur']+1.0,extra='afade=t=in:d=0.6,afade=t=out:st=%.2f:d=1.0'%d['dur'])
-    if d['clip'] in ('IMG_9364',): ev('box.mp3',0.9,1.0,1.4,t+1.15,0.55,fade=0.1)
-    if d['clip'] in ('IMG_9318','IMG_9349'): sx('bag.mp3',t,0.22,ss=2.0+S.index(d)%3,dur=d['dur'],extra='afade=t=in:d=0.2,afade=t=out:st=%.2f:d=0.3'%(d['dur']-0.3))
-    if d['clip'] in ('IMG_9347','IMG_9453','IMG_9463','IMG_9476'): sx('bag.mp3',t,0.26,ss=6.0+S.index(d)%4,dur=d['dur'],extra='afade=t=in:d=0.2,afade=t=out:st=%.2f:d=0.3'%(d['dur']-0.3))
-    if d['clip'].startswith('IMG_942') or d['clip'].startswith('IMG_943'): ev('cloth.mp3',0.0,0.1,0.4,t+0.05,0.30,fade=0.1)
-    if d['clip']=='IMG_9509': [ev('cloth.mp3',0.45,0.55,0.95,t+k,0.28,fade=0.1) for k in (0.5,1.4,2.3,3.1)]
+    c=d['clip']; k=S.index(d)
+    if c in ('IMG_1297','IMG_1310','IMG_1293'): sx('bag.mp3',t,0.24,ss=1.0+k%5,dur=d['dur'],extra='afade=t=in:d=0.2,afade=t=out:st=%.2f:d=0.3'%(d['dur']-0.3))
+    if c=='IMG_1290': ev('box.mp3',0.9,1.0,1.4,t+d['dur']-0.35,0.40,fade=0.1)
+    if c in ('IMG_1312','IMG_1313','IMG_1311'): ev('cloth.mp3',0.0,0.1,0.4,t+0.8,0.32,fade=0.1); ev('cloth.mp3',0.45,0.55,0.95,t+1.7,0.26,fade=0.1)
+    if L.startswith('kit built'): [ev('cloth.mp3',(0.0,0.45)[j%2],(0.1,0.55)[j%2],(0.4,0.95)[j%2],t+0.25+0.6*j,0.30-0.04*j,fade=0.1) for j in range(3)]
+    if c in ('IMG_1373','IMG_1359','IMG_1394'): sx('bag.mp3',t,0.22,ss=6.0+k%4,dur=d['dur'],extra='afade=t=in:d=0.2,afade=t=out:st=%.2f:d=0.3'%(d['dur']-0.3))
     if L=='jacket zipped': ev('zip.mp3',0.4,0.55,0.8,t+1.6,0.45,fade=0.1)
     if 'ties boy shoes' in L or L=='second shoe': sx('lace.mp3',t+0.3,0.30,ss=0.5,dur=min(3.2,d['dur']-0.4),extra='afade=t=out:st=2.6:d=0.6')
     if L in ('girl shoes','boy shoes (after the logo)','wheelchair girl shoes'): ev('cloth.mp3',0.0,0.1,0.4,t+1.0,0.25,fade=0.1)
+    if ty=='subj': ev('tonal.mp3',0.8,1.65,2.8,t,0.30); ev('flyby.mp3',0.0,0.2,0.5,t-0.02,0.30)
 # chapter weight
-for k in ('warehouse','reveal','tasneem','dress','group'): boom(M[k],0.26 if k!='reveal' else 0.20)
+for k in ('warehouse','flatlay','reveal','tasneem','dress','group'): boom(M[k],{'reveal':0.20,'tasneem':0.34,'flatlay':0.18}.get(k,0.26))
 # warm swell that blooms as the kits appear, and into the group shot
 sx('pad.mp3',M['reveal']+2.4-2.7,0.32,extra='afade=t=in:d=1.0,afade=t=out:st=3.5:d=1.0')
 sx('pad.mp3',M['group']-2.6,0.28,extra='asetrate=%d,aresample=48000,afade=t=in:d=1.2,afade=t=out:st=3.6:d=1.2'%int(48000*0.94))

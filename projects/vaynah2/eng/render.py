@@ -156,6 +156,31 @@ def light_leak(A,B,q,seed=0):
     col=np.array([255,150,70],np.float32)   # amber
     out=base*(1+0.55*L)+col*0.62*L+30*s_*L
     return out
+def subject_first(A,B,q,matte):
+    """DRF main transition: the subject (cut out with her matte) lands first over the old shot with a small hit,
+    then her own place opens around her from the centre."""
+    m=matte.astype(np.float32)[...,None]/255
+    if q<0.5:
+        u=q/0.5; e=1-(1-u)**3
+        dy=(1-e)*H*0.42; sc=0.86+0.14*e
+        M=np.float32([[sc,0,W/2*(1-sc)],[0,sc,H*0.62*(1-sc)+dy]])
+        Bs=cv2.warpAffine(B,M,(W,H),borderMode=cv2.BORDER_CONSTANT); ms=cv2.warpAffine(m,M,(W,H),borderMode=cv2.BORDER_CONSTANT)[...,None]
+        ms=cv2.GaussianBlur(ms,(0,0),0.8)[...,None] if ms.ndim==2 else ms
+        sh=cv2.GaussianBlur(ms[...,0],(0,0),18)[...,None]*0.45*e
+        base=A*(1-0.25*e)*(1-sh)
+        return base*(1-ms)+Bs*ms
+    u=(q-0.5)/0.5; e=1-(1-u)**3
+    A2=A*0.75
+    ys,xs=np.nonzero(matte>128); cy=ys.mean() if len(ys) else H/2; cx=xs.mean() if len(xs) else W/2
+    r=e*math.hypot(W,H)
+    d=np.sqrt((xx-cx)**2+(yy-cy)**2)
+    rev=np.clip((r-d)/60,0,1)[...,None]
+    out=A2*(1-rev)+B*rev
+    out=out*(1-m)+B*m
+    k=math.exp(-u*7)*10                      # landing hit: short decaying shake
+    if k>0.5:
+        M=np.float32([[1,0,k*math.sin(u*90)],[0,1,k*math.cos(u*70)]]); out=cv2.warpAffine(out,M,(W,H),borderMode=cv2.BORDER_REFLECT)
+    return out
 def render(timeline,out,t0=0,t1=None,crf=12):
     T=max(s['start']+s['dur'] for s in timeline) if t1 is None else t1
     for a_,b_ in zip(timeline,timeline[1:]): a_['tout']=b_.get('tin',{}).get('dur',0)
@@ -185,6 +210,11 @@ def render(timeline,out,t0=0,t1=None,crf=12):
                 elif typ=='whip': frame=whip(frame,img,a,sh.d['tin'].get('dir',1))
                 elif typ=='zoom': frame=zoom_through(frame,img,a)
                 elif typ=='blur': frame=defocus(frame,img,a)
+                elif typ=='subj':
+                    import tasfx
+                    if tasfx._m is None: tasfx._m=tasfx._M(W,H)
+                    mt=tasfx._m.get(max(int(round((sh.d['a']-tasfx.M0)*tasfx.MF)),0))
+                    frame=subject_first(frame,img,a,mt) if mt is not None else (img if a>=0.5 else frame)
                 elif typ=='leak': frame=light_leak(frame,img,a,seed=int(sh.d['start']*10)%97)
                 else: frame=img if a>=0.5 else frame
         for d in timeline:

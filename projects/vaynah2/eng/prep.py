@@ -2,8 +2,9 @@
 import subprocess,os,glob,sys,json
 ROOT=os.environ.get('VAY_FOOTAGE','/mnt/user-data/uploads/بركس-20261209T110546Z-1-001/فاينا')
 WH=ROOT+' نورواي/بركس'
+ML=os.path.dirname(ROOT)+'/ملحق فاينا'
 FILES={}
-for x in sorted(glob.glob(ROOT+'/**/*.*',recursive=True))+sorted(glob.glob(WH+'/**/*.*',recursive=True)): FILES.setdefault(os.path.basename(x).rsplit('.',1)[0],x)
+for x in sorted(glob.glob(ROOT+'/**/*.*',recursive=True))+sorted(glob.glob(ML+'/**/*.*',recursive=True))+sorted(glob.glob(WH+'/**/*.*',recursive=True)): FILES.setdefault(os.path.basename(x).rsplit('.',1)[0],x)
 FILES['REVEAL']='/home/user/vay3/src/REVEAL60.mp4'
 FILES['KITS']='/home/user/vay3/src/KITS60.mp4'
 FILES['TAS']=ROOT+'/كلمة تسنيم/IMG_7865.mp4'
@@ -17,11 +18,17 @@ def SRCFPS(clip):
         if _fc[clip]>250: _fc[clip]=60.0
     return _fc[clip]
 OUT=os.environ.get('VAY_WORK','/home/user/vay3')+'/prep'; os.makedirs(OUT,exist_ok=True)
-DN='hqdn3d=1.2:1.0:5:4'
+DN0='hqdn3d=1.2:1.0:5:4'
+# HLG (iPhone HDR) clips are tone-mapped to SDR first (same curve as the DRF template plates.py)
+TM="zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:param=0.4:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,"
+def is_hlg(clip):
+    r=subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=color_transfer','-of','csv=p=0',FILES[clip]],capture_output=True,text=True).stdout
+    return 'b67' in r
 def prep(key,clip,a,b,tl=1,stab=False,fps=60,retime=None,sharp=False):
     out=f'{OUT}/{key}.mp4'
     if os.path.exists(out): return out
     tmp=out+'.tmp.mp4'
+    DN=(TM if is_hlg(clip) else '')+DN0
     sc=f"scale={DW}:{DH}:force_original_aspect_ratio=increase:flags=lanczos,crop={DW}:{DH}"
     pad=0 if tl>1 else 0.5      # tail padding: renderer maps 1 output frame -> 1 prep frame, never runs short
     pre=['ffmpeg','-nostdin','-v','error','-y','-ss',str(max(a-0.0,0)),'-to',str(b+pad),'-i',FILES[clip]]
